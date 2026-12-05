@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4959df">
 <meta name="description" content="鲨鱼英语：与英国大学生练英语，探索 Small Talk、日常英语和雅思口语。">
+<link rel="icon" type="image/png" href="sharkenglish-avatar.png">
 <title>鲨鱼英语 · 让世界聊起来</title>
 
 <style>
@@ -46,9 +47,16 @@ svg.icon{
 }
 .brand{display:flex;align-items:center;gap:9px}
 .brandmark{
-  height:38px;width:38px;background:var(--blue);
-  border-radius:13px;display:grid;place-items:center;color:#fff;
+  height:38px;width:38px;border-radius:13px;overflow:hidden;flex-shrink:0;
 }
+.brandmark img{width:100%;height:100%;display:block;object-fit:cover}
+.world-clock{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 0;padding:12px 16px;border:1px solid rgba(255,255,255,.32);border-radius:14px;background:rgba(8,14,60,.28)}
+.world-clock span{font-size:13px;color:#dce2ff}.world-clock strong{font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.payment-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 18px;font-size:22px;font-weight:800}
+.payment-brand img{width:52px;height:52px;border-radius:14px}
+.payment-qr-crop{width:min(100%,380px);aspect-ratio:1;position:relative;overflow:hidden;margin:0 auto;border:12px solid #fff;border-radius:18px;box-shadow:0 10px 30px rgba(36,38,65,.12)}
+.payment-qr-crop img{position:absolute;width:116%;max-width:none;left:-7%;top:-28%}
+.payment-note{font-size:14px;line-height:1.65;color:var(--muted);max-width:480px;margin:16px auto}
 .brandname{font-size:20px;font-weight:800;letter-spacing:-.8px}
 .brandname small{
   display:block;font-size:10px;letter-spacing:2.7px;
@@ -870,7 +878,7 @@ const state = {
   query:'',
   saved:readStorage('lb-saved',[]),
   bookings:readStorage('lb-bookings',[]),
-  zone:readStorage('lb-zone','Asia/Shanghai'),
+  zone:readStorage('lb-zone',Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/London'?'Europe/London':'Asia/Shanghai'),
   courseTab:'upcoming'
 };
 
@@ -964,9 +972,25 @@ function zoneLabel(){
     : '英国当地时间';
 }
 
+function oppositeClock(){
+  const london = state.zone === 'Asia/Shanghai';
+  const zone = london ? 'Europe/London' : 'Asia/Shanghai';
+  const label = london ? '英国现在' : '北京现在';
+  const time = new Intl.DateTimeFormat('zh-CN',{
+    timeZone:zone,month:'long',day:'numeric',weekday:'short',
+    hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+  }).format(new Date());
+  return `${label} · ${time}`;
+}
+
+setInterval(()=>{
+  const clock = document.getElementById('opposite-clock');
+  if(clock) clock.textContent = oppositeClock();
+},30000);
+
 function activeBookings(){
   return state.bookings
-    .filter(b => b.status === 'confirmed' && new Date(b.start) > new Date())
+    .filter(b => ['confirmed','pending-payment'].includes(b.status) && new Date(b.start) > new Date())
     .sort((a,b) => new Date(a.start)-new Date(b.start));
 }
 
@@ -982,16 +1006,7 @@ const nav = [
 function brand(){
   return `
     <div class="brand">
-      <div class="brandmark">
-        <svg width="26" height="25" viewBox="0 0 28 26"
-          fill="none" aria-hidden="true">
-          <path
-            d="M5 21V7m18 14V7M5 17c2-10 16-10 18 0M2 21h24M9 9V5m10 4V5"
-            stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-          <path d="m12 3 2-2 2 2" stroke="#d8d9ff"
-            stroke-width="1.7" stroke-linecap="round"/>
-        </svg>
-      </div>
+      <div class="brandmark"><img src="sharkenglish-avatar.png" alt="鲨鱼英语图标"></div>
       <div class="brandname">
         鲨鱼英语
         <small>SHARK ENGLISH</small>
@@ -1130,6 +1145,7 @@ function home(){
           <button class="primary" data-nav="teachers">认识陪练老师 ${icon('arrow')}</button>
           <button class="secondary" data-nav="pricing">查看课程与价格</button>
         </div>
+        <div class="world-clock" aria-live="polite"><span>跨时区约课参考</span><strong id="opposite-clock">${oppositeClock()}</strong></div>
         <p class="hero-note"><strong>演示体验：</strong>当前老师资料、价格和预约流程均为示例，不能真实预约、付款或上课；正式运营前还需确认业务准入、师资及支付等要求，并完成身份与在读信息审核。</p>
       </div>
       <div class="brand-hero-visual" aria-label="一对一在线英语交流">
@@ -1426,7 +1442,7 @@ function courses(){
     </div>
 
     <div class="notice">
-      这是前端体验版：预约保存在当前浏览器，没有真实扣款或视频教室。
+      这是前端体验版：预约仅保存在当前浏览器。扫码可产生真实付款，但本站无法核验到账或自动确认课程；请先联系鲨鱼英语确认人民币金额和老师档期。
       演示取消规则：开课前至少 24 小时可免费取消或改期；
       不足 24 小时可取消，演示金额不退回。
     </div>
@@ -1443,7 +1459,7 @@ function courses(){
             <img class="teacher-avatar" src="${t.photo}" alt="${t.name}">
             <div class="course-info">
               <span class="status ${cancel?'cancelled':''}">
-                ${cancel?'已取消':future?'已预约 · 演示':'已到课时 · 演示'}
+                ${cancel?'已取消':b.status==='pending-payment'?'待付款核对':future?'已预约 · 演示':'已到课时 · 演示'}
               </span>
               <h3>${l.name} · ${t.name}</h3>
               <p>
@@ -1461,13 +1477,14 @@ function courses(){
 
             <div class="course-actions">
               ${!cancel && future ? `
+                ${b.status==='pending-payment'?`<button class="primary" data-payment="${b.id}">查看付款码</button>`:''}
                 <button class="secondary" data-reschedule="${b.id}">
                   改期
                 </button>
                 <button class="secondary" data-cancel="${b.id}">
                   取消预约
                 </button>
-                <button class="primary" data-classroom="${b.id}">
+                <button class="primary" data-classroom="${b.id}" ${b.status==='pending-payment'?'disabled':''}>
                   ${icon('video')}课堂预览
                 </button>
               ` : `
@@ -1683,6 +1700,13 @@ function bindCommon(){
     b.onclick = ()=>openCancel(b.dataset.cancel);
   });
 
+  document.querySelectorAll('[data-payment]').forEach(b=>{
+    b.onclick = ()=>{
+      const booking=state.bookings.find(x=>x.id===b.dataset.payment);
+      if(booking) showPayment(booking);
+    };
+  });
+
   document.querySelectorAll('[data-classroom]').forEach(b=>{
     b.onclick = ()=>showModal(`
       <div class="modal-header">
@@ -1868,7 +1892,7 @@ function conflict(start,draft){
   const duration = lessons[draft.type].duration*60000;
 
   return state.bookings.some(b=>
-    b.status==='confirmed' &&
+    ['confirmed','pending-payment'].includes(b.status) &&
     b.id!==draft.existingId &&
     new Date(start)<new Date(b.start).getTime()+
       lessons[b.type].duration*60000 &&
@@ -1962,18 +1986,18 @@ function drawBooking(){
     <label class="micro"
       style="display:flex;align-items:start;gap:7px;margin-bottom:14px">
       <input type="checkbox" id="guardian-consent">
-      我已满 18 岁，或由监护人陪同完成本次预约，并已了解下方演示规则。
+      我已满 18 岁，并了解这只是待付款的预约申请，需人工核对后才会确认课程。
     </label>
 
     <button class="primary full" id="confirm-booking">
       ${d.existingId
         ? '确认改期（演示）'
-        : '确认预约（演示，无需支付）'}
+        : '确认预约并查看付款码'}
       ${icon('arrow')}
     </button>
 
     <p class="micro">
-      仅为前端体验，不会真实扣款。
+      扫码可能产生真实付款；当前页面无法自动核实到账，也无法自动确认老师档期。
       提前至少 24 小时可免费取消或改期；
       不足 24 小时取消不退演示金额。预约仅保存在本浏览器。
     </p>
@@ -2051,7 +2075,7 @@ function confirmBooking(){
       teacherId:d.teacherId,
       type:d.type,
       start,
-      status:'confirmed',
+      status:'pending-payment',
       createdAt:new Date().toISOString()
     });
   }
@@ -2060,6 +2084,13 @@ function confirmBooking(){
 
   const l = lessons[d.type];
   const t = teachers.find(x=>x.id===d.teacherId);
+
+  if(!d.existingId){
+    const booking = state.bookings[state.bookings.length-1];
+    render();
+    showPayment(booking);
+    return;
+  }
 
   showModal(`
     <div class="modal-header">
@@ -2094,9 +2125,23 @@ function confirmBooking(){
   render();
 }
 
+function showPayment(booking){
+  const l = lessons[booking.type];
+  const t = teachers.find(x=>x.id===booking.teacherId);
+  showModal(`
+    <div class="modal-header"><h2>付款方式 · 鲨鱼英语</h2><button class="close-btn" data-close aria-label="关闭付款页面">×</button></div>
+    <div class="payment-brand"><img src="sharkenglish-avatar.png" alt="鲨鱼英语头像"><span>鲨鱼英语</span></div>
+    <p class="payment-note" style="text-align:center">预约申请号 ${esc(booking.id.slice(-6).toUpperCase())}<br>${t.name} · ${l.name} · ${formatTime(booking.start)} ${zoneLabel()}</p>
+    <div class="payment-qr-crop"><img src="payment-qr-original.jpg" alt="微信收款二维码；请使用另一部手机扫描"></div>
+    <p class="payment-note"><strong>当前老师和档期仍为演示资料，请暂勿实际付款。</strong>正式启用时，请先联系鲨鱼英语确认应付人民币金额，再使用微信扫一扫，并在微信付款页核对实际收款方。扫码付款不会自动通知本站，付款后仍须提供预约申请号和付款凭证，等待人工确认。</p>
+    <button class="secondary full" id="view-courses">返回我的课程</button>
+  `);
+  $('#view-courses').onclick=()=>{closeModal();navigate('courses')};
+}
+
 function openCancel(id){
   const b = state.bookings.find(x=>x.id===id);
-  if(!b || b.status!=='confirmed') return;
+  if(!b || !['confirmed','pending-payment'].includes(b.status)) return;
 
   const refundable = new Date(b.start)-new Date()>=86400000;
   const l = lessons[b.type];
@@ -2112,12 +2157,13 @@ function openCancel(id){
     </p>
 
     <div class="notice">
-      ${refundable
+      ${b.status==='pending-payment'
+        ? '此预约尚未核对付款。若已经扫码支付，请先联系收款方人工处理退款。'
+        : refundable
         ? '距离开课至少 24 小时，可以免费取消。'
         : '距离开课不足 24 小时，根据演示规则，本次取消不退款。'}
       <br>
-      演示退款金额：<strong>£${refundable?l.price:0}</strong>。
-      当前版本没有真实资金交易。
+      本站不会自动退款，实际退款须由收款方人工核对处理。
     </div>
 
     <div style="display:flex;gap:12px">
