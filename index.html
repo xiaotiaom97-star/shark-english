@@ -879,6 +879,7 @@ const state = {
   saved:readStorage('lb-saved',[]),
   bookings:readStorage('lb-bookings',[]),
   zone:readStorage('lb-zone',Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/London'?'Europe/London':'Asia/Shanghai'),
+  offer:null,
   courseTab:'upcoming'
 };
 
@@ -1211,7 +1212,7 @@ function learningCenter(){
           <button class="primary" data-nav="teachers">选择老师 ${icon('arrow')}</button>
           <button class="secondary" data-nav="pricing">查看课程与价格</button>
         </div>
-        <p class="hero-note"><strong>演示说明：</strong>当前预约仅保存在本浏览器，尚未接入支付或自动优惠结算；本页展示的是活动规则，不代表系统已能自动计算折扣。</p>
+        <p class="hero-note"><strong>演示说明：</strong>现在可以一次选择套餐内全部时段并查看九折总价。预约仍只保存在当前浏览器，付款与老师档期需要人工核对。</p>
       </div>
       <div class="brand-hero-visual" aria-label="连续报名课程活动">
         <div class="hero-proof"><span>90%</span><strong>活动价格</strong><small>满足相应连续报名条件</small></div>
@@ -1254,7 +1255,7 @@ function learningCenter(){
       <div class="intro-steps" aria-label="活动说明">
         <article><div><h3>先选同一位老师</h3><p>两档优惠都以同一位老师为报名条件，不跨老师累计。</p></div></article>
         <article><div><h3>一次达到活动节数</h3><p>60 分钟课程需 3 节，Small Talk 需 5 节，均按原价 90% 展示。</p></div></article>
-        <article><div><h3>当前仅展示规则</h3><p>演示预约仍按单节记录，尚未接入多节报名、支付或优惠自动结算。</p></div></article>
+        <article><div><h3>一次选好全部课时</h3><p>从活动入口选老师后，依次选择 3 节或 5 节时间，确认前查看九折总价。</p></div></article>
       </div>
     </section>
   `;
@@ -1385,6 +1386,7 @@ function discover(saved){
         ? '你的心动名单就在这里。选好时间，再聊一次。'
         : '探索英国大学生英语陪练，按学习目标找到合拍的伙伴。所有老师资料均为展示样例。'}
     </p>
+    ${state.offer && !saved ? `<div class="notice">正在预约${state.offer==='long'?'60 分钟课程 3 节':'Small Talk 5 节'}九折套餐。请选择一位老师，再一次选好全部上课时间。<button class="secondary" data-clear-offer style="margin-left:12px">改为单节预约</button></div>` : ''}
     ${filters()}
     <div class="teacher-grid" id="teacher-results">${teacherResults()}</div>
   `;
@@ -1422,7 +1424,7 @@ function courses(){
       <div class="stat">
         <small>预约课程合计</small>
         <strong>
-          £${upcoming.reduce((n,b)=>n+lessons[b.type].price,0)}
+          £${upcoming.reduce((n,b)=>n+(b.paidPrice??lessons[b.type].price),0).toFixed(2)}
           <span>演示金额</span>
         </strong>
       </div>
@@ -1461,7 +1463,7 @@ function courses(){
               <span class="status ${cancel?'cancelled':''}">
                 ${cancel?'已取消':b.status==='pending-payment'?'待付款核对':future?'已预约 · 演示':'已到课时 · 演示'}
               </span>
-              <h3>${l.name} · ${t.name}</h3>
+              <h3>${l.name} · ${t.name}${b.groupId?' · 九折套餐':''}</h3>
               <p>
                 ${formatTime(b.start)} · ${zoneLabel()} · ${l.duration} 分钟
               </p>
@@ -1473,7 +1475,7 @@ function courses(){
               </p>
             </div>
 
-            <strong>£${l.price}</strong>
+            <strong>£${(b.paidPrice??l.price).toFixed(2)}</strong>
 
             <div class="course-actions">
               ${!cancel && future ? `
@@ -1642,12 +1644,16 @@ function navigate(page){
   state.page = page;
   state.filter = 'all';
   state.query = '';
+  state.offer = null;
   if(page==='courses') state.courseTab = 'upcoming';
   render();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function bindCommon(){
+  document.querySelectorAll('[data-clear-offer]').forEach(b=>{
+    b.onclick=()=>{state.offer=null;render()};
+  });
   document.querySelectorAll('[data-nav]').forEach(b=>{
     b.onclick = ()=>navigate(b.dataset.nav);
   });
@@ -1730,6 +1736,7 @@ function bindCommon(){
     b.onclick = ()=>{
       state.page = 'teachers';
       state.filter = b.dataset.priceFilter;
+      state.offer = state.page==='teachers' && (b.dataset.priceFilter==='long' || b.dataset.priceFilter==='talk') && b.closest('.offer-courses') ? b.dataset.priceFilter : null;
       state.query = '';
       render();
       window.scrollTo(0,0);
@@ -1754,6 +1761,8 @@ function bindFilters(){
   document.querySelectorAll('[data-filter]').forEach(b=>{
     b.onclick = ()=>{
       state.filter = b.dataset.filter;
+      if(state.offer==='long' && !['long','general','ielts'].includes(state.filter)) state.offer=null;
+      if(state.offer==='talk' && state.filter!=='talk') state.offer=null;
       render();
     };
   });
@@ -1839,13 +1848,19 @@ function openBooking(id,type='talk',existingId=null){
 
   const existing = existingId &&
     state.bookings.find(b=>b.id===existingId);
+  const bundleCount = !existingId && state.offer &&
+    ((state.offer==='talk' && type==='talk') ||
+    (state.offer==='long' && type!=='talk'))
+    ? (state.offer==='talk' ? 5 : 3) : 1;
 
   bookingDraft = {
     teacherId:id,
     type:t.types.includes(type) ? type : t.types[0],
     day:existing ? dateKey(new Date(existing.start)) : shiftDate(1),
     time:null,
-    existingId
+    existingId,
+    bundleCount,
+    starts:[]
   };
 
   drawBooking();
@@ -1891,7 +1906,10 @@ function slotsForDay(day){
 function conflict(start,draft){
   const duration = lessons[draft.type].duration*60000;
 
-  return state.bookings.some(b=>
+  return draft.starts.some(selected=>
+    new Date(start)<new Date(selected).getTime()+duration &&
+    new Date(start).getTime()+duration>new Date(selected)
+  ) || state.bookings.some(b=>
     ['confirmed','pending-payment'].includes(b.status) &&
     b.id!==draft.existingId &&
     new Date(start)<new Date(b.start).getTime()+
@@ -1909,6 +1927,10 @@ function drawBooking(){
   const t = teachers.find(t=>t.id===d.teacherId);
   const l = lessons[d.type];
   const slots = slotsForDay(d.day);
+  const bundle = d.bundleCount>1;
+  const finalStep = d.starts.length===d.bundleCount-1;
+  const original = l.price*d.bundleCount;
+  const discounted = Math.round(original*90)/100;
 
   showModal(`
     <div class="modal-header">
@@ -1916,12 +1938,12 @@ function drawBooking(){
         <h2>
           ${d.existingId
             ? '给下一次对话，换个时间'
-            : '一场好对话，从这里开始'}
+            : bundle ? `九折套餐 · 选择第 ${d.starts.length+1} / ${d.bundleCount} 节` : '一场好对话，从这里开始'}
         </h2>
         <p>
           ${d.existingId
             ? '课程类型保持不变，请选择新的上课时间。'
-            : '选择你的课程和时间，剩下的就交给对话。'}
+            : bundle ? '请为同一位老师依次选好全部课时，最后统一确认。' : '选择你的课程和时间，剩下的就交给对话。'}
         </p>
       </div>
       <button class="close-btn" data-close aria-label="关闭预约">×</button>
@@ -1940,7 +1962,7 @@ function drawBooking(){
     <div class="lesson-options">
       ${t.types.map(id=>`
         <button class="lesson-option ${d.type===id?'active':''}"
-          data-lesson="${id}" ${d.existingId?'disabled':''}>
+          data-lesson="${id}" ${d.existingId || (bundle && (d.starts.length || (d.bundleCount===5 && id!=='talk') || (d.bundleCount===3 && id==='talk')))?'disabled':''}>
           <strong>${lessons[id].name}</strong>
           <span>
             £${lessons[id].price}
@@ -1971,28 +1993,32 @@ function drawBooking(){
       `).join('')}
     </div>
 
+    ${bundle ? `<div class="notice"><strong>已选 ${d.starts.length} / ${d.bundleCount} 节</strong>${d.starts.length?`<br>${d.starts.map((start,i)=>`${i+1}. ${formatTime(start)}`).join('<br>')}`:''}${d.starts.length?'<br><button class="secondary" id="remove-last-slot" style="margin-top:10px">撤销上一节</button>':''}</div>` : ''}
+
     <div class="booking-summary">
       <div>
-        ${l.name} · ${l.duration} 分钟
+        ${l.name} · ${l.duration} 分钟${bundle?` × ${d.bundleCount} 节 · 九折`:''}
         <small style="display:block;margin-top:5px;font-size:10px">
           ${d.existingId
             ? '免费改期 · 距开课至少 24 小时'
             : '含 20% 平台佣金，无额外平台服务费'}
         </small>
       </div>
-      <strong>${d.existingId?'£0':`£${l.price}`}</strong>
+      <strong>${d.existingId?'£0':bundle?`<del style="font-size:13px;color:var(--muted)">£${original.toFixed(2)}</del> £${discounted.toFixed(2)}`:`£${l.price}`}</strong>
     </div>
 
-    <label class="micro"
+    ${finalStep ? `<label class="micro"
       style="display:flex;align-items:start;gap:7px;margin-bottom:14px">
       <input type="checkbox" id="guardian-consent">
       我已满 18 岁，并了解这只是待付款的预约申请，需人工核对后才会确认课程。
-    </label>
+    </label>` : ''}
 
     <button class="primary full" id="confirm-booking">
       ${d.existingId
         ? '确认改期（演示）'
-        : '确认预约并查看付款码'}
+        : bundle && !finalStep
+          ? `添加第 ${d.starts.length+1} 节，继续选时间`
+          : bundle ? `确认 ${d.bundleCount} 节九折预约并查看付款码` : '确认预约并查看付款码'}
       ${icon('arrow')}
     </button>
 
@@ -2010,6 +2036,10 @@ function drawBooking(){
       drawBooking();
     };
   });
+
+  if(bundle && d.starts.length){
+    $('#remove-last-slot').onclick=()=>{d.starts.pop();d.time=null;drawBooking()};
+  }
 
   $('#booking-date').onchange = e=>{
     if(
@@ -2045,7 +2075,7 @@ function confirmBooking(){
 
   if(!d.time) return toast('请先选择一个上课时间');
 
-  if(!$('#guardian-consent').checked){
+  if(d.starts.length===d.bundleCount-1 && !$('#guardian-consent').checked){
     return toast('请先确认年龄或监护人陪同及演示规则');
   }
 
@@ -2055,6 +2085,14 @@ function confirmBooking(){
     toast('这个时间已不可预约，请选择其他时段');
     d.time = null;
     return drawBooking();
+  }
+
+  if(d.bundleCount>1 && d.starts.length<d.bundleCount-1){
+    d.starts.push(start);
+    d.time=null;
+    drawBooking();
+    toast(`已选 ${d.starts.length} / ${d.bundleCount} 节，请继续选择`);
+    return;
   }
 
   if(d.existingId){
@@ -2069,15 +2107,20 @@ function confirmBooking(){
     const id = globalThis.crypto?.randomUUID
       ? crypto.randomUUID()
       : `booking-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-    state.bookings.push({
-      id,
+    const starts = [...d.starts,start];
+    const amount = Math.round(lessons[d.type].price*starts.length*(starts.length>1?.9:1)*100)/100;
+    starts.forEach((slot,index)=>state.bookings.push({
+      id:index ? `${id}-${index+1}` : id,
+      groupId:starts.length>1 ? id : null,
+      groupTotal:starts.length>1 ? amount : null,
+      groupCount:starts.length,
+      paidPrice:Math.round(lessons[d.type].price*(starts.length>1?.9:1)*100)/100,
       teacherId:d.teacherId,
       type:d.type,
-      start,
+      start:slot,
       status:'pending-payment',
       createdAt:new Date().toISOString()
-    });
+    }));
   }
 
   persist();
@@ -2086,7 +2129,8 @@ function confirmBooking(){
   const t = teachers.find(x=>x.id===d.teacherId);
 
   if(!d.existingId){
-    const booking = state.bookings[state.bookings.length-1];
+    const booking = state.bookings[state.bookings.length-d.bundleCount];
+    state.offer=null;
     render();
     showPayment(booking);
     return;
@@ -2128,10 +2172,14 @@ function confirmBooking(){
 function showPayment(booking){
   const l = lessons[booking.type];
   const t = teachers.find(x=>x.id===booking.teacherId);
+  const group = booking.groupId
+    ? state.bookings.filter(b=>b.groupId===booking.groupId)
+    : [booking];
+  const amount = booking.groupTotal??group.reduce((total,b)=>total+(b.paidPrice??l.price),0);
   showModal(`
     <div class="modal-header"><h2>付款方式 · 鲨鱼英语</h2><button class="close-btn" data-close aria-label="关闭付款页面">×</button></div>
     <div class="payment-brand"><img src="sharkenglish-avatar.png" alt="鲨鱼英语头像"><span>鲨鱼英语</span></div>
-    <p class="payment-note" style="text-align:center">预约申请号 ${esc(booking.id.slice(-6).toUpperCase())}<br>${t.name} · ${l.name} · ${formatTime(booking.start)} ${zoneLabel()}</p>
+    <p class="payment-note" style="text-align:center">预约申请号 ${esc((booking.groupId||booking.id).slice(-6).toUpperCase())}<br>${t.name} · ${l.name} · ${group.length} 节<br>${group.map((b,i)=>`${i+1}. ${formatTime(b.start)} ${zoneLabel()}`).join('<br>')}<br><strong>演示总价 £${amount.toFixed(2)}${booking.groupId?'（九折）':''}</strong></p>
     <div class="payment-qr-crop"><img src="payment-qr-original.jpg" alt="微信收款二维码；请使用另一部手机扫描"></div>
     <p class="payment-note"><strong>当前老师和档期仍为演示资料，请暂勿实际付款。</strong>正式启用时，请先联系鲨鱼英语确认应付人民币金额，再使用微信扫一扫，并在微信付款页核对实际收款方。扫码付款不会自动通知本站，付款后仍须提供预约申请号和付款凭证，等待人工确认。</p>
     <button class="secondary full" id="view-courses">返回我的课程</button>
@@ -2176,7 +2224,7 @@ function openCancel(id){
 
   $('#confirm-cancel').onclick = ()=>{
     b.status = 'cancelled';
-    b.refund = refundable ? l.price : 0;
+    b.refund = refundable ? (b.paidPrice??l.price) : 0;
     persist();
     closeModal();
     render();
