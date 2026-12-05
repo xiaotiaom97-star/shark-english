@@ -57,6 +57,9 @@ svg.icon{
 .payment-qr-crop{width:min(100%,380px);aspect-ratio:1;position:relative;overflow:hidden;margin:0 auto;border:12px solid #fff;border-radius:18px;box-shadow:0 10px 30px rgba(36,38,65,.12)}
 .payment-qr-crop img{position:absolute;width:116%;max-width:none;left:-7%;top:-28%}
 .payment-note{font-size:14px;line-height:1.65;color:var(--muted);max-width:480px;margin:16px auto}
+.payment-progress{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:11px}
+.payment-progress span{padding:6px 9px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.payment-progress .current{background:#eef0ff;border-color:#b9c0ff;color:var(--blue);font-weight:700}
 .brandname{font-size:20px;font-weight:800;letter-spacing:-.8px}
 .brandname small{
   display:block;font-size:10px;letter-spacing:2.7px;
@@ -1461,8 +1464,9 @@ function courses(){
             <img class="teacher-avatar" src="${t.photo}" alt="${t.name}">
             <div class="course-info">
               <span class="status ${cancel?'cancelled':''}">
-                ${cancel?'已取消':b.status==='pending-payment'?'待付款核对':future?'已预约 · 演示':'已到课时 · 演示'}
+                ${cancel?'已取消':'待人工核款 · 课堂未开放'}
               </span>
+              ${!cancel?'<div class="payment-progress" aria-label="付款进度"><span class="current">① 已提交预约</span><span>② 等待人工核实到账</span><span>③ 核实后通知老师</span></div>':''}
               <h3>${l.name} · ${t.name}${b.groupId?' · 九折套餐':''}</h3>
               <p>
                 ${formatTime(b.start)} · ${zoneLabel()} · ${l.duration} 分钟
@@ -1486,8 +1490,8 @@ function courses(){
                 <button class="secondary" data-cancel="${b.id}">
                   取消预约
                 </button>
-                <button class="primary" data-classroom="${b.id}" ${b.status==='pending-payment'?'disabled':''}>
-                  ${icon('video')}课堂预览
+                <button class="primary" data-classroom="${b.id}" disabled title="人工核实到账并启用正式课堂后才会开放">
+                  ${icon('video')}课堂待开放
                 </button>
               ` : `
                 <button class="secondary"
@@ -1602,7 +1606,7 @@ function help(){
   const questions = [
     [
       '如何预约第一节课？',
-      '进入「发现老师」，选择老师和课程类型，选定日期与时间后确认即可。在此样板中，预约仅记录在当前浏览器，无需支付。'
+      '进入「发现老师」，选择老师、课程和时间后提交预约申请。当前预约只保存在本浏览器；个人微信二维码无法自动核实到账，因此提交申请后课堂仍保持关闭。'
     ],
     [
       '时区会自动换算吗？',
@@ -1614,7 +1618,7 @@ function help(){
     ],
     [
       '青少年如何使用？',
-      '未成年学生应由监护人协助选择老师、确认预约和参与学习安排。正式上线前需要完善监护人授权、教师筛选及课堂管理；当前仅提供前端体验。'
+      '当前产品计划仅面向已满 18 岁的学员。正式上线前需要接入可靠的账号和年龄核验；本前端样板中的勾选声明不能单独完成年龄验证。'
     ],
     [
       '可以直接进入视频课堂吗？',
@@ -2179,6 +2183,7 @@ function showPayment(booking){
   showModal(`
     <div class="modal-header"><h2>付款方式 · 鲨鱼英语</h2><button class="close-btn" data-close aria-label="关闭付款页面">×</button></div>
     <div class="payment-brand"><img src="sharkenglish-avatar.png" alt="鲨鱼英语头像"><span>鲨鱼英语</span></div>
+    <div class="payment-progress" aria-label="付款进度"><span class="current">① 预约申请已提交</span><span>② 等待人工核实到账</span><span>③ 核实后才通知老师</span></div>
     <p class="payment-note" style="text-align:center">预约申请号 ${esc((booking.groupId||booking.id).slice(-6).toUpperCase())}<br>${t.name} · ${l.name} · ${group.length} 节<br>${group.map((b,i)=>`${i+1}. ${formatTime(b.start)} ${zoneLabel()}`).join('<br>')}<br><strong>演示总价 £${amount.toFixed(2)}${booking.groupId?'（九折）':''}</strong></p>
     <div class="payment-qr-crop"><img src="payment-qr-original.jpg" alt="微信收款二维码；请使用另一部手机扫描"></div>
     <p class="payment-note"><strong>当前老师和档期仍为演示资料，请暂勿实际付款。</strong>正式启用时，请先联系鲨鱼英语确认应付人民币金额，再使用微信扫一扫，并在微信付款页核对实际收款方。扫码付款不会自动通知本站，付款后仍须提供预约申请号和付款凭证，等待人工确认。</p>
