@@ -2237,13 +2237,13 @@ function openCancel(id){
   };
 }
 
-/* 老师申请表：仅展示与验证，不发送个人资料。 */
+/* 静态网站无法代发邮件；申请人须在自己的邮箱中确认发送。 */
 function applyModal(){
   showModal(`
     <div class="modal-header">
       <div>
         <h2>成为一座语言的桥。</h2>
-        <p>英国大学生英语陪练 · 申请表预览</p>
+        <p>英国大学生英语陪练 · 邮件申请</p>
       </div>
       <button class="close-btn" data-close aria-label="关闭">×</button>
     </div>
@@ -2251,7 +2251,7 @@ function applyModal(){
     <p class="micro" style="margin:20px 0">
       用你的语言，陪伴别人成长。
       平台暂定佣金 20%，老师获得课程价格的 80%。
-      本表单仅作前端演示，不会向平台发送资料。
+      填写后会生成一封发往鲨鱼英语的邮件。请在你的邮箱中点击“发送”，申请才会送达。
     </p>
 
     <form id="apply-form">
@@ -2291,30 +2291,48 @@ function applyModal(){
       </div>
 
       <p class="micro">
-        正式申请将需要身份、在读信息及适用的教学背景审核。
+        请暂勿填写身份证件号码或上传证件。正式申请仍需人工核实身份、在读信息及适用的教学背景。
       </p>
 
       <button class="primary full" style="margin-top:18px" type="submit">
-        预览申请提交 ${icon('arrow')}
+        生成申请邮件 ${icon('arrow')}
       </button>
     </form>
   `);
 
   $('#apply-form').onsubmit = e=>{
     e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const name = String(form.get('name')||'').trim();
+    const email = String(form.get('email')||'').trim();
+    const university = String(form.get('university')||'').trim();
+    const type = String(form.get('type')||'').trim();
+    const intro = String(form.get('intro')||'').trim();
+    const recipient = 'xiaotiaom97@gmail.com';
+    const subject = `鲨鱼英语老师申请 · ${name}`;
+    const body = `英文姓名：${name}\n联系邮箱：${email}\n英国就读大学：${university}\n希望教授的课程：${type}\n个人介绍：\n${intro}`;
+    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
     showModal(`
       <div class="success">
-        <div class="success-mark">✓</div>
-        <h3>申请流程体验完成</h3>
+        <div class="success-mark">✉</div>
+        <h3>申请邮件已准备好</h3>
         <p>
-          表单验证已通过。<br>
-          这是演示流程，你的资料没有发送或保存。<br>
-          正式上线后，这里将进入申请审核。
+          收件人：${recipient}<br>
+          点击下方按钮打开邮箱，并亲自点击“发送”。<br>
+          在发送前，资料不会离开你的设备。
         </p>
-        <button class="primary" data-close>返回</button>
+        <button class="primary" id="open-application-email">打开邮箱发送 ${icon('arrow')}</button>
+        <p>如果没有弹出邮箱程序，可复制下面的内容，在 Gmail 中新建邮件发给上方地址。</p>
+        <textarea readonly id="application-email-copy" aria-label="申请邮件内容" style="width:100%;min-height:140px;padding:12px;border:1px solid var(--line);border-radius:8px">${esc(subject)}\n\n${esc(body)}</textarea>
+        <button class="secondary full" id="copy-application-email" style="margin-top:10px">复制邮件内容</button>
       </div>
     `);
+    $('#open-application-email').onclick=()=>{window.location.href=mailto};
+    $('#copy-application-email').onclick=async()=>{
+      try{await navigator.clipboard.writeText(`${subject}\n\n${body}`);toast('已复制，请在邮箱中粘贴并发送')}
+      catch{const input=$('#application-email-copy');input.select();toast('请复制选中的内容并在邮箱中发送')}
+    };
   };
 }
 
