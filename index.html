@@ -106,6 +106,7 @@ svg.icon{
 .breadcrumb{color:#9b9cab;font-size:12px;display:flex;align-items:center;gap:11px}
 .breadcrumb strong{color:#595a70;font-weight:500}
 .top-actions{display:flex;align-items:center;gap:21px;font-size:11px;color:#7d7e90}
+.apply-entry{background:var(--blue);color:#fff;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;white-space:nowrap}
 .tz{border:0;color:#78798b;background:transparent;font-size:11px;max-width:190px}
 .demo{
   color:#8a8a9b;background:#f7f7fb;border:1px solid var(--line);
@@ -496,6 +497,7 @@ svg.icon{
   .mobile-brand .brandmark{width:31px;height:31px}
   .top-actions{gap:8px}
   .top-actions .demo{display:none}
+  .apply-entry{padding:8px;font-size:10px}
   .tz{max-width:117px;font-size:9px}
   .main{padding:24px 18px 90px}
   .greeting{flex-direction:column;margin-bottom:19px}
@@ -773,7 +775,7 @@ const image = (id,w=400) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 
 /*
- * 老师资料、评分、课时及头像均用于前端演示。
+ * 老师资料、评分、课时及头像须在实际运营前逐一核实。
  * 后续可替换成从后端 API 获取的数据。
  */
 const teachers = [
@@ -1079,7 +1081,7 @@ function render(){
         <div class="mobile-brand">${brand()}</div>
 
         <div class="top-actions">
-          <span class="demo">MVP 体验版</span>
+          <button class="apply-entry" data-action="apply">成为老师</button>
           ${icon('globe')}
           <select class="tz" aria-label="显示时区" id="timezone">
             <option value="Asia/Shanghai"
@@ -1099,7 +1101,7 @@ function render(){
 
         <footer class="footer">
           <span>© 2026 鲨鱼英语 · A little conversation, a bigger world.</span>
-          <span>前端样板 · 老师、评分与课时均为示例数据</span>
+          <span>老师资料与可预约时段须经人工核实</span>
         </footer>
       </main>
     </div>
@@ -1148,13 +1150,14 @@ function home(){
         <div class="hero-actions">
           <button class="primary" data-nav="teachers">认识陪练老师 ${icon('arrow')}</button>
           <button class="secondary" data-nav="pricing">查看课程与价格</button>
+          <button class="secondary" data-action="apply">申请成为鲨鱼英语老师</button>
         </div>
         <div class="world-clock" aria-live="polite"><span>跨时区约课参考</span><strong id="opposite-clock">${oppositeClock()}</strong></div>
-        <p class="hero-note"><strong>演示体验：</strong>当前老师资料、价格和预约流程均为示例，不能真实预约、付款或上课；正式运营前还需确认业务准入、师资及支付等要求，并完成身份与在读信息审核。</p>
+        <p class="hero-note"><strong>预约前请注意：</strong>页面上的老师资料和开放时段尚未完成核实。请先联系鲨鱼英语确认老师、上课时间和人民币金额；课堂只会在人工核实付款后安排。</p>
       </div>
       <div class="brand-hero-visual" aria-label="一对一在线英语交流">
         <div class="hero-proof"><span>1 对 1</span><strong>在线口语练习</strong><small>按你的节奏大胆开口</small></div>
-        <img src="${teachers[0].photo}" alt="英语陪练老师示例照片">
+        <img src="${teachers[0].photo}" alt="英语陪练课程配图">
         <div class="talk-bubble">Hi! What made you smile today?</div>
         <div class="uni-badge">UK UNIVERSITIES<br><strong>QS TOP 150</strong></div>
       </div>
@@ -1165,20 +1168,20 @@ function home(){
     <section class="trust-strip" aria-label="鲨鱼英语特点">
       <div><strong>英国大学在读</strong><span>连接真实校园与生活话题</span></div>
       <div><strong>一对一交流</strong><span>更多开口时间和针对性反馈</span></div>
-      <div><strong>预约流程演示</strong><span>可切换北京时间与英国当地时间</span></div>
-      <div><strong>示例价格清晰</strong><span>用于体验按节选择的产品流程</span></div>
+      <div><strong>跨时区预约</strong><span>可切换北京时间与英国当地时间</span></div>
+      <div><strong>价格清晰</strong><span>按课程类型查看价格</span></div>
     </section>
 
     <section class="landing-section intro-panel" aria-labelledby="intro-title">
       <div>
         <span class="kicker">MEET SHARK ENGLISH</span>
         <h2 id="intro-title">把学过的英语，变成能自然说出的英语。</h2>
-        <p>SharkEnglish 是一个一对一英语交流体验网站，希望用有话题、有回应的真实对话，让学生沉浸在英语环境中，逐步克服开口时的胆怯，更自信地表达。你可以先了解陪练背景与擅长话题，再按目标选择练习类型和时间。当前版本用于展示未来的学习流程，尚未接入真实师资、课堂或支付。</p>
+        <p>SharkEnglish 连接希望练习英语口语的学员与英国大学生陪练。从 Small Talk 到日常英语和雅思口语，你可以了解课程类型、查看价格并提交预约申请。申请后请等待人工确认老师档期及付款信息。</p>
       </div>
       <div class="intro-steps" aria-label="使用步骤">
-        <article><div><h3>找到聊得来的陪练</h3><p>按话题、练习方向和个人偏好浏览示例资料，也可以先收藏再比较。</p></div></article>
-        <article><div><h3>选择目标与合适时间</h3><p>体验课程选择、北京时间与英国当地时间切换，以及预约流程。</p></div></article>
-        <article><div><h3>在学习工作台持续整理</h3><p>通过“我的课程”查看示例预约，并体验改期、取消与学习安排。</p></div></article>
+        <article><div><h3>选择练习方向</h3><p>按话题和目标比较课程类型。</p></div></article>
+        <article><div><h3>提交预约申请</h3><p>选择课程与时间，等待老师档期人工确认。</p></div></article>
+        <article><div><h3>查看申请状态</h3><p>在“我的课程”查看预约与付款核对进度。</p></div></article>
       </div>
     </section>
 
@@ -1194,7 +1197,7 @@ function home(){
     <section class="landing-section course-showcase">
       <div class="section-heading landing-heading"><div><span class="kicker">CHOOSE YOUR PRACTICE</span><h2>选一场适合你的对话</h2></div><button class="text-link" data-nav="pricing">完整价格 ${icon('arrow')}</button></div>
       <div class="landing-courses">
-        ${Object.entries(lessons).map(([id,l])=>`<article><div class="course-top"><span>${id==='talk'?'轻松开口':id==='general'?'稳步提升':'目标训练'}</span><strong>示例 £${l.price}</strong></div><h3>${l.name}</h3><p>${l.label}</p><small>${l.duration} 分钟 · 一对一在线 · 演示课程</small><button class="secondary" data-nav="teachers">浏览老师</button></article>`).join('')}
+        ${Object.entries(lessons).map(([id,l])=>`<article><div class="course-top"><span>${id==='talk'?'轻松开口':id==='general'?'稳步提升':'目标训练'}</span><strong>£${l.price}</strong></div><h3>${l.name}</h3><p>${l.label}</p><small>${l.duration} 分钟 · 一对一在线</small><button class="secondary" data-nav="teachers">浏览老师</button></article>`).join('')}
       </div>
     </section>
 
@@ -1215,11 +1218,11 @@ function learningCenter(){
           <button class="primary" data-nav="teachers">选择老师 ${icon('arrow')}</button>
           <button class="secondary" data-nav="pricing">查看课程与价格</button>
         </div>
-        <p class="hero-note"><strong>演示说明：</strong>现在可以一次选择套餐内全部时段并查看九折总价。预约仍只保存在当前浏览器，付款与老师档期需要人工核对。</p>
+        <p class="hero-note">套餐可一次选择全部课时并查看九折总价。预约申请只保存在当前浏览器，老师档期和付款须经人工核实。</p>
       </div>
       <div class="brand-hero-visual" aria-label="连续报名课程活动">
         <div class="hero-proof"><span>90%</span><strong>活动价格</strong><small>满足相应连续报名条件</small></div>
-        <img src="${teachers[2].photo}" alt="英语老师示例照片">
+        <img src="${teachers[2].photo}" alt="英语课程配图">
         <div class="talk-bubble">Keep talking, keep growing!</div>
         <div class="uni-badge">SAME TEACHER<br><strong>STEADY PROGRESS</strong></div>
       </div>
@@ -1338,7 +1341,6 @@ function teacherCard(t){
         <div>
           <h3>
             ${t.name.split(' ')[0]}
-            <span class="verified" title="示例资料">✓</span>
           </h3>
           <div class="uni">
             <span class="flag">🇬🇧</span>${esc(t.uni)}
@@ -1353,11 +1355,7 @@ function teacherCard(t){
       </div>
 
       <div class="rating">
-        <span class="star">★</span>
-        <b>${t.rating}</b>
-        <span>示例评分</span>
-        <span class="dot">·</span>
-        ${t.lessons} 节示例课程
+        <span>老师资料待核实</span>
       </div>
 
       <p class="teacher-bio">${t.bio}</p>
@@ -1387,7 +1385,7 @@ function discover(saved){
     <p class="subtitle">
       ${saved
         ? '你的心动名单就在这里。选好时间，再聊一次。'
-        : '探索英国大学生英语陪练，按学习目标找到合拍的伙伴。所有老师资料均为展示样例。'}
+        : '按学习目标浏览课程方向。页面上的老师资料尚待核实，付款前请联系鲨鱼英语确认。'}
     </p>
     ${state.offer && !saved ? `<div class="notice">正在预约${state.offer==='long'?'60 分钟课程 3 节':'Small Talk 5 节'}九折套餐。请选择一位老师，再一次选好全部上课时间。<button class="secondary" data-clear-offer style="margin-left:12px">改为单节预约</button></div>` : ''}
     ${filters()}
@@ -1428,7 +1426,7 @@ function courses(){
         <small>预约课程合计</small>
         <strong>
           £${upcoming.reduce((n,b)=>n+(b.paidPrice??lessons[b.type].price),0).toFixed(2)}
-          <span>演示金额</span>
+          <span>标价合计</span>
         </strong>
       </div>
     </div>
@@ -1447,9 +1445,8 @@ function courses(){
     </div>
 
     <div class="notice">
-      这是前端体验版：预约仅保存在当前浏览器。扫码可产生真实付款，但本站无法核验到账或自动确认课程；请先联系鲨鱼英语确认人民币金额和老师档期。
-      演示取消规则：开课前至少 24 小时可免费取消或改期；
-      不足 24 小时可取消，演示金额不退回。
+      预约申请仅保存在当前浏览器，跨设备无法查看。扫码可能产生真实付款，但本站无法自动核验到账或确认课程；付款前请先联系鲨鱼英语确认人民币金额和老师档期。
+      取消与退款需联系收款方人工处理。
     </div>
 
     <div class="course-list">
@@ -1473,7 +1470,7 @@ function courses(){
               </p>
               <p>
                 ${cancel
-                  ? `演示退款金额 £${b.refund??0}`
+                  ? `参考退款金额 £${b.refund??0}`
                   : '一对一在线视频课程'}
                 · 预约号 ${esc(b.id.slice(-6).toUpperCase())}
               </p>
@@ -1525,7 +1522,7 @@ function pricing(){
     <h1 class="page-title">为每一次开口，选择刚好的课程。</h1>
     <p class="subtitle">
       按节预约，无需购买课包。先从一场轻松的对话开始。
-      以下为 MVP 暂定定价，均以英镑计价。
+      以下标价以英镑计价；实际应付人民币金额请在付款前确认。
     </p>
 
     <div class="pricing-grid">
@@ -1545,7 +1542,7 @@ function pricing(){
             ${id==='talk'
               ? '聊生活、兴趣和校园日常'
               : id==='general'
-                ? '适合希望提升日常英语的青少年'
+                ? '适合希望提升日常英语的成年学员'
                 : '面向正在准备雅思口语的学生'}
           </p>
 
@@ -1584,7 +1581,7 @@ function pricing(){
         <p>
           课程标价已包含 20% 平台佣金，学生无需另付平台服务费。<br>
           以 £6 课程为例：老师应得 £4.80，平台佣金 £1.20；
-          支付手续费与税费尚未接入。
+          实际结算和费用以双方确认的信息为准。
         </p>
       </div>
 
@@ -1597,7 +1594,7 @@ function pricing(){
 
     <p class="micro">
       课程由英国大学生陪练提供，雅思口语模块为练习与反馈服务。
-      前端样板中的教师身份、资质及展示评分尚未实际核验。
+      页面上的教师身份、资质及评分尚未完成核验，付款前请先确认老师信息。
     </p>
   `;
 }
@@ -1614,19 +1611,19 @@ function help(){
     ],
     [
       '怎样改期或取消？',
-      '进入「我的课程」，点击改期或取消。演示规则为提前至少24小时免费取消或改期；不足24小时仍可取消，但演示金额不退款。不实际处理资金。'
+      '进入「我的课程」可提交改期或取消申请。涉及实际付款和退款时，请联系收款方人工核对；页面不会自动退款。'
     ],
     [
       '青少年如何使用？',
-      '当前产品计划仅面向已满 18 岁的学员。正式上线前需要接入可靠的账号和年龄核验；本前端样板中的勾选声明不能单独完成年龄验证。'
+      '目前仅面向已满 18 岁的学员。页面勾选声明不能独立核实年龄，请如实填写。'
     ],
     [
       '可以直接进入视频课堂吗？',
-      '当前课堂按钮打开课堂预览说明，尚未连接真实音视频。后续版本可接入线上教室、课前提醒和课后反馈。'
+      '课堂入口目前关闭。老师档期与付款经人工核实后，请联系鲨鱼英语获取上课安排。'
     ],
     [
       '老师能获得多少收入？',
-      '按课程价格的80%计算：£6课程为£4.80；£15课程为£12；£17课程为£13.60。这是未扣除支付手续费及适用税费的演示分配。'
+      '按课程价格的80%计算：£6课程为£4.80；£15课程为£12；£17课程为£13.60。实际结算须另行确认。'
     ]
   ];
 
@@ -1727,9 +1724,8 @@ function bindCommon(){
         <div class="success-mark">${icon('video')}</div>
         <h3>对话即将开始</h3>
         <p>
-          这是课堂入口预览。<br>
-          当前版本尚未接入视频通话或真实老师。<br>
-          你可以继续体验预约、改期与取消流程。
+          课堂入口暂未开放。<br>
+          请先联系鲨鱼英语确认老师、付款及上课方式。
         </p>
         <button class="primary" data-close>知道了</button>
       </div>
@@ -1871,7 +1867,7 @@ function openBooking(id,type='talk',existingId=null){
 }
 
 /*
- * 演示老师的开放时间：
+ * 页面老师的待确认开放时间：
  * 英国当地时间每天 09:00 至 16:00 开始的整点时段。
  */
 function slotsForDay(day){
@@ -1983,7 +1979,7 @@ function drawBooking(){
 
     <div class="timezone-note">
       以下时间为${zoneLabel()} ·
-      示例老师开放英国当地 09:00–16:00 开始的时段
+      页面展示英国当地 09:00–16:00 开始的待确认时段
     </div>
 
     <div class="field-label">03 · 选择时间</div>
@@ -2019,7 +2015,7 @@ function drawBooking(){
 
     <button class="primary full" id="confirm-booking">
       ${d.existingId
-        ? '确认改期（演示）'
+        ? '确认改期'
         : bundle && !finalStep
           ? `添加第 ${d.starts.length+1} 节，继续选时间`
           : bundle ? `确认 ${d.bundleCount} 节九折预约并查看付款码` : '确认预约并查看付款码'}
@@ -2029,7 +2025,7 @@ function drawBooking(){
     <p class="micro">
       扫码可能产生真实付款；当前页面无法自动核实到账，也无法自动确认老师档期。
       提前至少 24 小时可免费取消或改期；
-      不足 24 小时取消不退演示金额。预约仅保存在本浏览器。
+      退款需人工核对处理。预约申请仅保存在本浏览器。
     </p>
   `);
 
@@ -2080,7 +2076,7 @@ function confirmBooking(){
   if(!d.time) return toast('请先选择一个上课时间');
 
   if(d.starts.length===d.bundleCount-1 && !$('#guardian-consent').checked){
-    return toast('请先确认年龄或监护人陪同及演示规则');
+    return toast('请先确认已满 18 岁并了解预约说明');
   }
 
   const start = timeUTC(d.day,d.time);
@@ -2157,7 +2153,7 @@ function confirmBooking(){
         <strong>${formatTime(start)} · ${zoneLabel()}</strong><br>
         ${l.duration} 分钟 ·
         ${d.existingId?'改期费用 £0':`课程金额 £${l.price}`}<br>
-        演示预约已保存到当前浏览器，没有真实扣款。
+        改期记录已保存到当前浏览器，实际安排仍需人工确认。
       </p>
       <button class="primary" id="view-courses">
         查看我的课程 ${icon('arrow')}
@@ -2184,9 +2180,9 @@ function showPayment(booking){
     <div class="modal-header"><h2>付款方式 · 鲨鱼英语</h2><button class="close-btn" data-close aria-label="关闭付款页面">×</button></div>
     <div class="payment-brand"><img src="sharkenglish-avatar.png" alt="鲨鱼英语头像"><span>鲨鱼英语</span></div>
     <div class="payment-progress" aria-label="付款进度"><span class="current">① 预约申请已提交</span><span>② 等待人工核实到账</span><span>③ 核实后才通知老师</span></div>
-    <p class="payment-note" style="text-align:center">预约申请号 ${esc((booking.groupId||booking.id).slice(-6).toUpperCase())}<br>${t.name} · ${l.name} · ${group.length} 节<br>${group.map((b,i)=>`${i+1}. ${formatTime(b.start)} ${zoneLabel()}`).join('<br>')}<br><strong>演示总价 £${amount.toFixed(2)}${booking.groupId?'（九折）':''}</strong></p>
+    <p class="payment-note" style="text-align:center">预约申请号 ${esc((booking.groupId||booking.id).slice(-6).toUpperCase())}<br>${t.name} · ${l.name} · ${group.length} 节<br>${group.map((b,i)=>`${i+1}. ${formatTime(b.start)} ${zoneLabel()}`).join('<br>')}<br><strong>标价合计 £${amount.toFixed(2)}${booking.groupId?'（九折）':''}</strong></p>
     <div class="payment-qr-crop"><img src="payment-qr-original.jpg" alt="微信收款二维码；请使用另一部手机扫描"></div>
-    <p class="payment-note"><strong>当前老师和档期仍为演示资料，请暂勿实际付款。</strong>正式启用时，请先联系鲨鱼英语确认应付人民币金额，再使用微信扫一扫，并在微信付款页核对实际收款方。扫码付款不会自动通知本站，付款后仍须提供预约申请号和付款凭证，等待人工确认。</p>
+    <p class="payment-note"><strong>付款前请先联系鲨鱼英语确认老师、档期及应付人民币金额。</strong>页面老师资料尚待核实。扫码可能产生真实付款；微信付款不会自动通知本站。付款后请提供预约申请号和凭证，等待人工确认。请在微信付款页核对实际收款方。</p>
     <button class="secondary full" id="view-courses">返回我的课程</button>
   `);
   $('#view-courses').onclick=()=>{closeModal();navigate('courses')};
@@ -2214,7 +2210,7 @@ function openCancel(id){
         ? '此预约尚未核对付款。若已经扫码支付，请先联系收款方人工处理退款。'
         : refundable
         ? '距离开课至少 24 小时，可以免费取消。'
-        : '距离开课不足 24 小时，根据演示规则，本次取消不退款。'}
+        : '距离开课不足 24 小时，请联系收款方确认是否可退款。'}
       <br>
       本站不会自动退款，实际退款须由收款方人工核对处理。
     </div>
