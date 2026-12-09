@@ -126,16 +126,16 @@
     }
   }
 
+  $('#show-login').onclick = () => showForm('login-form');
+  $('#show-signup').onclick = () => showForm('signup-form');
+  $('#show-reset').onclick = () => showForm('reset-form');
   if (!config.url || !config.publishableKey || !window.supabase) {
-    tell('账号服务尚未配置。请先创建 Supabase 项目，填写 account-config.js，再按 account-setup.md 完成数据库和邮件设置。', 'error');
-    $('#auth-area').querySelectorAll('input,select,button').forEach(node => node.disabled = true);
+    tell('账号服务暂时无法连接，请稍后重试。', 'error');
+    $('#auth-area').querySelectorAll('form input,form select,form button').forEach(node => node.disabled = true);
     return;
   }
   $('#mail-setup-note').classList.toggle('hide', Boolean(config.registrationEnabled));
   client = window.supabase.createClient(config.url, config.publishableKey);
-  $('#show-login').onclick = () => showForm('login-form');
-  $('#show-signup').onclick = () => showForm('signup-form');
-  $('#show-reset').onclick = () => showForm('reset-form');
 
   $('#signup-form').addEventListener('submit', async (event) => {
     event.preventDefault();
