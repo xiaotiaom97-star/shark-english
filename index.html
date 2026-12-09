@@ -1681,7 +1681,7 @@ function navigate(page){
   state.offer = null;
   if(page==='courses') state.courseTab = 'upcoming';
   render();
-  if(page==='courses') refreshCloudBookings();
+  if(page==='courses') refreshCloudBookings().catch(()=>{});
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
