@@ -106,6 +106,7 @@ svg.icon{
 .breadcrumb{color:#9b9cab;font-size:12px;display:flex;align-items:center;gap:11px}
 .breadcrumb strong{color:#595a70;font-weight:500}
 .top-actions{display:flex;align-items:center;gap:21px;font-size:11px;color:#7d7e90}
+.account-entry{color:var(--blue);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
 .apply-entry{background:var(--blue);color:#fff;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;white-space:nowrap}
 .tz{border:0;color:#78798b;background:transparent;font-size:11px;max-width:190px}
 .demo{
@@ -1056,14 +1057,14 @@ function render(){
           <span>帮助与支持</span>
         </button>
 
-        <div class="profile">
+        <a class="profile" href="account.html" style="text-decoration:none;color:inherit">
           <div class="avatar-initial">S</div>
           <div>
-            <strong>学习体验账号</strong>
-            <small>探索你的新可能</small>
+            <strong>登录或注册</strong>
+            <small>查看你的课程</small>
           </div>
           ${icon('chevron')}
-        </div>
+        </a>
       </div>
     </aside>
 
@@ -1081,6 +1082,7 @@ function render(){
         <div class="mobile-brand">${brand()}</div>
 
         <div class="top-actions">
+          <a class="account-entry" href="account.html">登录 / 注册</a>
           <button class="apply-entry" data-action="apply">成为老师</button>
           ${icon('globe')}
           <select class="tz" aria-label="显示时区" id="timezone">

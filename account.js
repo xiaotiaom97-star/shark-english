@@ -1,0 +1,217 @@
+(() => {
+  'use strict';
+  const $ = (selector) => document.querySelector(selector);
+  const config = window.SHARK_ACCOUNT_CONFIG || {};
+  const message = $('#message');
+  const formIds = ['login-form', 'signup-form', 'reset-form', 'new-password-form'];
+  let client;
+  let currentProfile;
+  let recoveryMode = false;
+
+  function tell(text, type = 'note') {
+    message.textContent = text;
+    message.className = type;
+  }
+  function showForm(id) {
+    for (const formId of formIds) $('#' + formId).classList.toggle('hide', formId !== id);
+    $('#auth-area').classList.remove('hide');
+    $('#dashboard').classList.add('hide');
+  }
+  function busy(form, value) {
+    const button = form.querySelector('button');
+    button.disabled = value;
+  }
+  function adult(birthDate) {
+    const d = new Date(birthDate + 'T12:00:00');
+    if (Number.isNaN(d.getTime())) return false;
+    const cutoff = new Date();
+    cutoff.setFullYear(cutoff.getFullYear() - 18);
+    const cutoffDay = [cutoff.getFullYear(), String(cutoff.getMonth() + 1).padStart(2, '0'), String(cutoff.getDate()).padStart(2, '0')].join('-');
+    return birthDate <= cutoffDay;
+  }
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = String(text);
+    if (className) node.className = className;
+    return node;
+  }
+  function formatDate(value) {
+    return new Intl.DateTimeFormat('zh-CN', {
+      dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Shanghai'
+    }).format(new Date(value)) + '（北京时间）';
+  }
+  function statusLabel(status) {
+    return ({pending_payment:'待核实付款', paid:'已核实付款', confirmed:'已确认', completed:'已完成', cancelled:'已取消'})[status] || status;
+  }
+  function roleLabel(role) {
+    return ({student:'学生', teacher_pending:'老师申请待审核', teacher:'老师'})[role] || role;
+  }
+
+  async function refreshDashboard() {
+    const {data:{user}, error:authError} = await client.auth.getUser();
+    if (authError || !user) {
+      currentProfile = null;
+      showForm('login-form');
+      return;
+    }
+    const {data:profile, error:profileError} = await client.from('profiles')
+      .select('id,full_name,phone,role').eq('id', user.id).single();
+    if (profileError) {
+      tell('无法加载账号资料：' + profileError.message, 'error');
+      showForm('login-form');
+      return;
+    }
+    currentProfile = profile;
+    $('#auth-area').classList.add('hide');
+    $('#dashboard').classList.remove('hide');
+    $('#welcome').textContent = profile.full_name + '，你好';
+    $('#identity').textContent = `${roleLabel(profile.role)} · ${user.email} · ${profile.phone}`;
+    $('#booking-title').textContent = profile.role === 'teacher' ? '我的授课预约' : '我的课程与购买记录';
+    $('#review-title').textContent = profile.role === 'teacher' ? '学生评价' : '课程评价';
+    const bookingsNode = $('#bookings');
+    const reviewsNode = $('#reviews');
+    bookingsNode.replaceChildren();
+    reviewsNode.replaceChildren();
+    if (profile.role === 'teacher_pending') {
+      bookingsNode.append(el('p', '老师申请正在审核。审核通过后，这里会显示分配给你的课程。', 'note'));
+      reviewsNode.append(el('p', '暂无评价。', 'note'));
+      return;
+    }
+    const teacher = profile.role === 'teacher';
+    const {data:bookings, error:bookingError} = await client.from('course_bookings')
+      .select('id,course_name,starts_at,price_gbp,status,student_id,teacher_id')
+      .eq(teacher ? 'teacher_id' : 'student_id', user.id)
+      .order('starts_at', {ascending:false});
+    if (bookingError) {
+      bookingsNode.append(el('p', '无法读取预约：' + bookingError.message, 'error'));
+    } else if (!bookings.length) {
+      bookingsNode.append(el('p', '暂无与这个账号关联的课程。', 'note'));
+    } else {
+      for (const booking of bookings) {
+        const card = el('div', null, 'course');
+        card.append(el('strong', booking.course_name));
+        card.append(el('p', `${formatDate(booking.starts_at)} · £${Number(booking.price_gbp).toFixed(2)} · ${statusLabel(booking.status)}`));
+        if (teacher) card.append(el('small', '学员编号：' + booking.student_id.slice(0, 8)));
+        if (!teacher && booking.status === 'completed') {
+          const form = el('form');
+          form.innerHTML = '<label>评分<select name="rating" required><option value="5">5 星</option><option value="4">4 星</option><option value="3">3 星</option><option value="2">2 星</option><option value="1">1 星</option></select></label><label>评价<textarea name="comment" required minlength="1" maxlength="1000"></textarea></label><div class="actions"><button>提交评价</button></div>';
+          form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            busy(form, true);
+            const values = new FormData(form);
+            const {error} = await client.from('course_reviews').insert({
+              booking_id: booking.id, student_id: user.id, teacher_id: booking.teacher_id,
+              rating: Number(values.get('rating')), comment: String(values.get('comment')).trim()
+            });
+            busy(form, false);
+            if (error) tell(error.code === '23505' ? '这节课已评价。' : '评价未提交：' + error.message, 'error');
+            else { tell('评价已提交。', 'ok'); await refreshDashboard(); }
+          });
+          card.append(form);
+        }
+        bookingsNode.append(card);
+      }
+    }
+    const {data:reviews, error:reviewError} = await client.from('course_reviews')
+      .select('booking_id,rating,comment,created_at')
+      .eq(teacher ? 'teacher_id' : 'student_id', user.id)
+      .order('created_at', {ascending:false});
+    if (reviewError) reviewsNode.append(el('p', '无法读取评价：' + reviewError.message, 'error'));
+    else if (!reviews.length) reviewsNode.append(el('p', '暂无评价。', 'note'));
+    else for (const review of reviews) {
+      const card = el('div', null, 'course');
+      card.append(el('strong', `${review.rating} 星 · ${formatDate(review.created_at)}`));
+      card.append(el('p', review.comment));
+      reviewsNode.append(card);
+    }
+  }
+
+  if (!config.url || !config.publishableKey || !window.supabase) {
+    tell('账号服务尚未配置。请先创建 Supabase 项目，填写 account-config.js，再按 account-setup.md 完成数据库和邮件设置。', 'error');
+    $('#auth-area').querySelectorAll('input,select,button').forEach(node => node.disabled = true);
+    return;
+  }
+  $('#mail-setup-note').classList.toggle('hide', Boolean(config.registrationEnabled));
+  client = window.supabase.createClient(config.url, config.publishableKey);
+  $('#show-login').onclick = () => showForm('login-form');
+  $('#show-signup').onclick = () => showForm('signup-form');
+  $('#show-reset').onclick = () => showForm('reset-form');
+
+  $('#signup-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!config.registrationEnabled) {
+      tell('注册邮件服务正在接入。请暂时不要提交个人资料；邮件接通后即可完成邮箱验证和注册。', 'error');
+      return;
+    }
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const birthDate = String(values.get('birth_date'));
+    if (!adult(birthDate)) { tell('注册人必须已满 18 岁。', 'error'); return; }
+    busy(form, true);
+    const {error} = await client.auth.signUp({
+      email: String(values.get('email')).trim(), password: String(values.get('password')),
+      options: {
+        emailRedirectTo: location.origin + location.pathname,
+        data: {
+          requested_role: String(values.get('requested_role')),
+          full_name: String(values.get('full_name')).trim(),
+          phone: String(values.get('phone')).trim(), birth_date: birthDate
+        }
+      }
+    });
+    busy(form, false);
+    if (error) tell('注册失败：' + error.message, 'error');
+    else { showForm('login-form'); tell('请打开邮箱中的验证链接，然后返回这里登录。', 'ok'); }
+  });
+  $('#login-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    busy(form, true);
+    const {error} = await client.auth.signInWithPassword({
+      email: String(values.get('email')).trim(), password: String(values.get('password'))
+    });
+    busy(form, false);
+    if (error) tell('登录失败：' + error.message, 'error');
+    else { tell('登录成功。', 'ok'); await refreshDashboard(); }
+  });
+  $('#reset-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!config.registrationEnabled) {
+      tell('密码重置邮件服务正在接入，请稍后再试。', 'error');
+      return;
+    }
+    const form = event.currentTarget;
+    busy(form, true);
+    const {error} = await client.auth.resetPasswordForEmail(String(new FormData(form).get('email')).trim(), {
+      redirectTo: location.origin + location.pathname
+    });
+    busy(form, false);
+    if (error) tell('无法发送重置链接：' + error.message, 'error');
+    else tell('如果这个邮箱已注册，请查收密码重置邮件。', 'ok');
+  });
+  $('#new-password-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    busy(form, true);
+    const {error} = await client.auth.updateUser({password: String(new FormData(form).get('password'))});
+    busy(form, false);
+    if (error) tell('密码更新失败：' + error.message, 'error');
+    else { recoveryMode = false; tell('密码已更新，请登录。', 'ok'); await client.auth.signOut(); showForm('login-form'); }
+  });
+  $('#logout').onclick = async () => {
+    const {error} = await client.auth.signOut();
+    if (error) tell('退出失败：' + error.message, 'error');
+    else { currentProfile = null; tell('已退出。'); showForm('login-form'); }
+  };
+  client.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      recoveryMode = true;
+      showForm('new-password-form');
+      tell('请设置新密码。');
+    }
+  });
+  refreshDashboard().then(() => {
+    if (recoveryMode) showForm('new-password-form');
+  }).catch(error => tell('账号加载失败：' + error.message, 'error'));
+})();
