@@ -4,6 +4,7 @@
   const config = window.SHARK_ACCOUNT_CONFIG || {};
   const message = $('#message');
   const formIds = ['login-form', 'signup-form', 'reset-form', 'new-password-form'];
+  const initialForm = new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup-form' : 'login-form';
   let client;
   let currentProfile;
   let recoveryMode = false;
@@ -51,7 +52,7 @@
     const {data:{user}, error:authError} = await client.auth.getUser();
     if (authError || !user) {
       currentProfile = null;
-      showForm('login-form');
+      showForm(initialForm);
       return;
     }
     const {data:profile, error:profileError} = await client.from('profiles')
@@ -135,7 +136,9 @@
     return;
   }
   $('#mail-setup-note').classList.toggle('hide', Boolean(config.registrationEnabled));
-  client = window.supabase.createClient(config.url, config.publishableKey);
+  client = window.supabase.createClient(config.url, config.publishableKey, {
+    auth: {persistSession: true, autoRefreshToken: true}
+  });
 
   $('#signup-form').addEventListener('submit', async (event) => {
     event.preventDefault();

@@ -107,6 +107,7 @@ svg.icon{
 .breadcrumb strong{color:#595a70;font-weight:500}
 .top-actions{display:flex;align-items:center;gap:21px;font-size:11px;color:#7d7e90}
 .account-entry{color:var(--blue);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.student-entry{border:1px solid #cbd1ff;border-radius:9px;padding:9px 12px;color:var(--blue);font-size:12px;font-weight:700;white-space:nowrap}
 .apply-entry{background:var(--blue);color:#fff;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:700;white-space:nowrap}
 .tz{border:0;color:#78798b;background:transparent;font-size:11px;max-width:190px}
 .demo{
@@ -490,15 +491,16 @@ svg.icon{
   .course-showcase{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}
   .sidebar{display:none}
   .shell{margin:0}
-  .topbar{height:67px;padding:0 20px}
+  .topbar{height:auto;min-height:67px;padding:10px 20px;flex-wrap:wrap;gap:8px}
   .breadcrumb{display:none}
   .mobile-brand{display:flex}
   .mobile-brand .brandname{display:block;font-size:18px}
   .mobile-brand .brandname small{font-size:8px;letter-spacing:2px}
   .mobile-brand .brandmark{width:31px;height:31px}
-  .top-actions{gap:8px}
+  .top-actions{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .top-actions .demo{display:none}
   .apply-entry{padding:8px;font-size:10px}
+  .student-entry{padding:7px;font-size:10px}
   .tz{max-width:117px;font-size:9px}
   .main{padding:24px 18px 90px}
   .greeting{flex-direction:column;margin-bottom:19px}
@@ -1083,6 +1085,7 @@ function render(){
 
         <div class="top-actions">
           <a class="account-entry" href="account.html">登录 / 注册</a>
+          <a class="student-entry" href="account.html?mode=signup">成为学生</a>
           <button class="apply-entry" data-action="apply">成为老师</button>
           ${icon('globe')}
           <select class="tz" aria-label="显示时区" id="timezone">
@@ -2342,5 +2345,8 @@ window.addEventListener('focus',scheduleDailyQuoteRefresh);
 render();
 scheduleDailyQuoteRefresh();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="account-config.js"></script>
+<script src="home-auth.js"></script>
 </body>
 </html>
