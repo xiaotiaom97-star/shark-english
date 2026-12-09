@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一对一课堂 · 鲨鱼英语</title><link rel="icon" href="sharkenglish-avatar.png">
+<style>
+body{margin:0;background:#111831;color:#fff;font:16px Arial,"Microsoft YaHei",sans-serif}*{box-sizing:border-box}
+header{display:flex;align-items:center;gap:14px;padding:16px 24px;background:#1c2545}header img{width:38px;border-radius:10px}header a{margin-left:auto;color:#b9c8ff}
+main{max-width:1100px;margin:28px auto;padding:0 18px}.videos{display:grid;grid-template-columns:2fr 1fr;gap:16px}.video{min-height:310px;background:#263254;border-radius:16px;overflow:hidden;position:relative}.video label{position:absolute;left:12px;top:10px;z-index:2;background:#1119;padding:7px 10px;border-radius:8px}.video video{width:100%;height:100%;object-fit:cover}.toolbar{display:flex;gap:12px;margin:18px 0}button{background:#6576e9;color:#fff;border:0;padding:12px 18px;border-radius:10px;cursor:pointer;font:inherit}button.secondary{background:#3a476b}button.danger{background:#af3b4a}button:disabled{opacity:.5;cursor:not-allowed}#status{line-height:1.6;color:#c9d2f4}@media(max-width:700px){.videos{grid-template-columns:1fr}.video{min-height:220px}}
+</style></head><body>
+<header><img src="sharkenglish-avatar.png" alt=""><strong>鲨鱼英语 · 一对一课堂</strong><a href="account.html">返回我的页面</a></header>
+<main><h1>一对一课堂</h1><p id="status" role="status">正在核验课程和登录状态…</p>
+<div class="videos"><div class="video" id="remote-video"><label>对方</label></div><div class="video" id="local-video"><label>我</label></div></div>
+<div class="toolbar"><button id="join" disabled>进入课堂</button><button id="mic" class="secondary" disabled>关闭麦克风</button><button id="camera" class="secondary" disabled>关闭摄像头</button><button id="leave" class="danger" disabled>离开课堂</button></div>
+<p>只有付款、老师和档期均已确认的课程，才会在开课前 15 分钟开放入口。</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="account-config.js?v=20261209-registration"></script>
+<script type="module" src="classroom.js?v=20261209-rtc"></script></body></html>

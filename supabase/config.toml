@@ -1,0 +1,2 @@
+[functions.classroom-access]
+verify_jwt = false

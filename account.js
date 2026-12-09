@@ -80,7 +80,7 @@
     }
     const teacher = profile.role === 'teacher';
     const {data:bookings, error:bookingError} = await client.from('course_bookings')
-      .select('id,course_name,starts_at,price_gbp,status,student_id,teacher_id')
+      .select('id,course_name,starts_at,price_gbp,status,student_id,teacher_id,teacher_name')
       .eq(teacher ? 'teacher_id' : 'student_id', user.id)
       .order('starts_at', {ascending:false});
     if (bookingError) {
@@ -92,7 +92,13 @@
         const card = el('div', null, 'course');
         card.append(el('strong', booking.course_name));
         card.append(el('p', `${formatDate(booking.starts_at)} · £${Number(booking.price_gbp).toFixed(2)} · ${statusLabel(booking.status)}`));
+        if (!teacher && booking.teacher_name) card.append(el('small', '意向老师：' + booking.teacher_name + '（待核实）'));
         if (teacher) card.append(el('small', '学员编号：' + booking.student_id.slice(0, 8)));
+        if (booking.status === 'confirmed') {
+          const join = el('a', '进入一对一课堂');
+          join.href = 'classroom.html?booking=' + encodeURIComponent(booking.id);
+          card.append(join);
+        }
         if (!teacher && booking.status === 'completed') {
           const form = el('form');
           form.innerHTML = '<label>评分<select name="rating" required><option value="5">5 星</option><option value="4">4 星</option><option value="3">3 星</option><option value="2">2 星</option><option value="1">1 星</option></select></label><label>评价<textarea name="comment" required minlength="1" maxlength="1000"></textarea></label><div class="actions"><button>提交评价</button></div>';

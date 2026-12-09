@@ -591,6 +591,9 @@ svg.icon{
 <div id="modal-root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="account-config.js?v=20261209-registration"></script>
+<script src="booking-store.js?v=20261209-bookings"></script>
 <script>
 const $ = s => document.querySelector(s);
 
@@ -885,7 +888,8 @@ const state = {
   filter:'all',
   query:'',
   saved:readStorage('lb-saved',[]),
-  bookings:readStorage('lb-bookings',[]),
+  bookings:[],
+  legacyBookingCount:readStorage('lb-bookings',[]).length,
   zone:readStorage('lb-zone',Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/London'?'Europe/London':'Asia/Shanghai'),
   offer:null,
   courseTab:'upcoming'
@@ -894,7 +898,6 @@ const state = {
 function persist(){
   try{
     localStorage.setItem('lb-saved',JSON.stringify(state.saved));
-    localStorage.setItem('lb-bookings',JSON.stringify(state.bookings));
     localStorage.setItem('lb-zone',JSON.stringify(state.zone));
   }catch{
     toast('浏览器存储不可用，本次操作仅在当前页面保留');
@@ -904,6 +907,30 @@ function persist(){
 let toastTimer;
 let bookingDraft;
 let lastFocus;
+
+function cloudBooking(row){
+  const t = teachers.find(x=>x.name===row.teacher_name);
+  return {
+    id:row.id, groupId:row.group_id, groupTotal:null,
+    groupCount:1,
+    paidPrice:Number(row.price_gbp), teacherId:t?.id||null,
+    teacherName:row.teacher_name||'待分配老师',
+    type:row.course_code || 'talk', start:row.starts_at,
+    status:row.status==='pending_payment'?'pending-payment':row.status,
+    createdAt:row.created_at
+  };
+}
+
+async function refreshCloudBookings(){
+  try {
+    const rows = await window.sharkBookings.list();
+    state.bookings = rows.map(cloudBooking);
+    if(state.page==='courses') render();
+  } catch(error) {
+    if(!String(error.message).includes('请先登录')) toast('预约记录暂时无法读取：'+error.message);
+    throw error;
+  }
+}
 
 function toast(message){
   $('#toast').textContent = message;
@@ -999,7 +1026,7 @@ setInterval(()=>{
 
 function activeBookings(){
   return state.bookings
-    .filter(b => ['confirmed','pending-payment'].includes(b.status) && new Date(b.start) > new Date())
+    .filter(b => ['confirmed','paid','pending-payment'].includes(b.status) && new Date(b.start) > new Date())
     .sort((a,b) => new Date(a.start)-new Date(b.start));
 }
 
@@ -1223,7 +1250,7 @@ function learningCenter(){
           <button class="primary" data-nav="teachers">选择老师 ${icon('arrow')}</button>
           <button class="secondary" data-nav="pricing">查看课程与价格</button>
         </div>
-        <p class="hero-note">套餐可一次选择全部课时并查看九折总价。预约申请只保存在当前浏览器，老师档期和付款须经人工核实。</p>
+        <p class="hero-note">套餐可一次选择全部课时并查看九折总价。登录后预约记录会保存在账号中；老师档期和付款须经人工核实。</p>
       </div>
       <div class="brand-hero-visual" aria-label="连续报名课程活动">
         <div class="hero-proof"><span>90%</span><strong>活动价格</strong><small>满足相应连续报名条件</small></div>
@@ -1450,13 +1477,14 @@ function courses(){
     </div>
 
     <div class="notice">
-      预约申请仅保存在当前浏览器，跨设备无法查看。扫码可能产生真实付款，但本站无法自动核验到账或确认课程；付款前请先联系鲨鱼英语确认人民币金额和老师档期。
+      登录账号后的预约记录保存在数据库中。扫码可能产生真实付款，但本站无法自动核验到账或确认课程；付款前请先联系鲨鱼英语确认人民币金额和老师档期。
       取消与退款需联系收款方人工处理。
+      ${state.legacyBookingCount?`<br>本设备还有 ${state.legacyBookingCount} 条旧版浏览器预约，尚未关联账号；请凭原预约号和付款凭证联系鲨鱼英语人工核对。`:''}
     </div>
 
     <div class="course-list">
       ${list.length ? list.map(b=>{
-        const t = teachers.find(t=>t.id===b.teacherId);
+        const t = teachers.find(t=>t.id===b.teacherId) || {id:'',name:b.teacherName,photo:'sharkenglish-avatar.png'};
         const l = lessons[b.type];
         const cancel = b.status==='cancelled';
         const future = new Date(b.start)>new Date();
@@ -1466,7 +1494,7 @@ function courses(){
             <img class="teacher-avatar" src="${t.photo}" alt="${t.name}">
             <div class="course-info">
               <span class="status ${cancel?'cancelled':''}">
-                ${cancel?'已取消':'待人工核款 · 课堂未开放'}
+                ${cancel?'已取消':b.status==='pending-payment'?'待人工核款 · 课堂未开放':b.status==='paid'?'已核款 · 等待确认老师':'已确认 · 等待上课'}
               </span>
               ${!cancel?'<div class="payment-progress" aria-label="付款进度"><span class="current">① 已提交预约</span><span>② 等待人工核实到账</span><span>③ 核实后通知老师</span></div>':''}
               <h3>${l.name} · ${t.name}${b.groupId?' · 九折套餐':''}</h3>
@@ -1486,14 +1514,14 @@ function courses(){
             <div class="course-actions">
               ${!cancel && future ? `
                 ${b.status==='pending-payment'?`<button class="primary" data-payment="${b.id}">查看付款码</button>`:''}
-                <button class="secondary" data-reschedule="${b.id}">
+                <button class="secondary" data-reschedule="${b.id}" ${b.status==='pending-payment'?'':'disabled'}>
                   改期
                 </button>
-                <button class="secondary" data-cancel="${b.id}">
+                <button class="secondary" data-cancel="${b.id}" ${b.status==='pending-payment'?'':'disabled'}>
                   取消预约
                 </button>
-                <button class="primary" data-classroom="${b.id}" disabled title="人工核实到账并启用正式课堂后才会开放">
-                  ${icon('video')}课堂待开放
+                <button class="primary" data-classroom="${b.id}" ${b.status==='confirmed'?'':'disabled'} title="付款与老师档期确认后，开课前 15 分钟可入室">
+                  ${icon('video')}${b.status==='confirmed'?'进入课堂':'课堂待开放'}
                 </button>
               ` : `
                 <button class="secondary"
@@ -1608,7 +1636,7 @@ function help(){
   const questions = [
     [
       '如何预约第一节课？',
-      '进入「发现老师」，选择老师、课程和时间后提交预约申请。当前预约只保存在本浏览器；个人微信二维码无法自动核实到账，因此提交申请后课堂仍保持关闭。'
+      '先登录学生账号，再进入「发现老师」，选择老师、课程和时间提交预约申请。预约保存在账号中；个人微信二维码无法自动核实到账，因此提交后课堂仍保持关闭。'
     ],
     [
       '时区会自动换算吗？',
@@ -1624,7 +1652,7 @@ function help(){
     ],
     [
       '可以直接进入视频课堂吗？',
-      '课堂入口目前关闭。老师档期与付款经人工核实后，请联系鲨鱼英语获取上课安排。'
+      '付款到账、老师和档期经人工确认后，已确认课程会显示课堂入口；仅在开课前 15 分钟至课程结束后 15 分钟可进入。'
     ],
     [
       '老师能获得多少收入？',
@@ -1653,6 +1681,7 @@ function navigate(page){
   state.offer = null;
   if(page==='courses') state.courseTab = 'upcoming';
   render();
+  if(page==='courses') refreshCloudBookings();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1720,21 +1749,7 @@ function bindCommon(){
   });
 
   document.querySelectorAll('[data-classroom]').forEach(b=>{
-    b.onclick = ()=>showModal(`
-      <div class="modal-header">
-        <h2>你的线上课堂</h2>
-        <button class="close-btn" data-close aria-label="关闭">×</button>
-      </div>
-      <div class="success">
-        <div class="success-mark">${icon('video')}</div>
-        <h3>对话即将开始</h3>
-        <p>
-          课堂入口暂未开放。<br>
-          请先联系鲨鱼英语确认老师、付款及上课方式。
-        </p>
-        <button class="primary" data-close>知道了</button>
-      </div>
-    `);
+    b.onclick = ()=>{ location.href='classroom.html?booking='+encodeURIComponent(b.dataset.classroom); };
   });
 
   document.querySelectorAll('[data-price-filter]').forEach(b=>{
@@ -2029,8 +2044,9 @@ function drawBooking(){
 
     <p class="micro">
       扫码可能产生真实付款；当前页面无法自动核实到账，也无法自动确认老师档期。
+      提交预约需要登录已验证的学生账号。
       提前至少 24 小时可免费取消或改期；
-      退款需人工核对处理。预约申请仅保存在本浏览器。
+      退款需人工核对处理。提交后预约申请保存在你的账号中。
     </p>
   `);
 
@@ -2075,7 +2091,7 @@ function drawBooking(){
   $('#confirm-booking').onclick = confirmBooking;
 }
 
-function confirmBooking(){
+async function confirmBooking(){
   const d = bookingDraft;
 
   if(!d.time) return toast('请先选择一个上课时间');
@@ -2100,41 +2116,32 @@ function confirmBooking(){
     return;
   }
 
-  if(d.existingId){
-    const b = state.bookings.find(x=>x.id===d.existingId);
-
-    if(new Date(b.start)-new Date()<86400000){
-      return toast('距离原定开课不足 24 小时，暂不支持改期');
+  const button = $('#confirm-booking');
+  button.disabled = true;
+  let saved;
+  try {
+    if(d.existingId){
+      saved = await window.sharkBookings.change(d.existingId,'reschedule',start);
+    }else{
+      saved = await window.sharkBookings.create(
+        teachers.find(x=>x.id===d.teacherId).name,d.type,[...d.starts,start]);
     }
-
-    b.start = start;
-  }else{
-    const id = globalThis.crypto?.randomUUID
-      ? crypto.randomUUID()
-      : `booking-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const starts = [...d.starts,start];
-    const amount = Math.round(lessons[d.type].price*starts.length*(starts.length>1?.9:1)*100)/100;
-    starts.forEach((slot,index)=>state.bookings.push({
-      id:index ? `${id}-${index+1}` : id,
-      groupId:starts.length>1 ? id : null,
-      groupTotal:starts.length>1 ? amount : null,
-      groupCount:starts.length,
-      paidPrice:Math.round(lessons[d.type].price*(starts.length>1?.9:1)*100)/100,
-      teacherId:d.teacherId,
-      type:d.type,
-      start:slot,
-      status:'pending-payment',
-      createdAt:new Date().toISOString()
-    }));
+    await refreshCloudBookings();
+  }catch(error){
+    button.disabled = false;
+    if(String(error.message).includes('请先登录')){
+      location.href = 'account.html?mode=signup';
+      return;
+    }
+    toast('预约未提交：'+error.message);
+    return;
   }
-
-  persist();
 
   const l = lessons[d.type];
   const t = teachers.find(x=>x.id===d.teacherId);
 
   if(!d.existingId){
-    const booking = state.bookings[state.bookings.length-d.bundleCount];
+    const booking = state.bookings.find(b=>b.id===saved[0].id);
     state.offer=null;
     render();
     showPayment(booking);
@@ -2158,7 +2165,7 @@ function confirmBooking(){
         <strong>${formatTime(start)} · ${zoneLabel()}</strong><br>
         ${l.duration} 分钟 ·
         ${d.existingId?'改期费用 £0':`课程金额 £${l.price}`}<br>
-        改期记录已保存到当前浏览器，实际安排仍需人工确认。
+        改期记录已保存到你的账号，实际安排仍需人工确认。
       </p>
       <button class="primary" id="view-courses">
         查看我的课程 ${icon('arrow')}
@@ -2176,7 +2183,7 @@ function confirmBooking(){
 
 function showPayment(booking){
   const l = lessons[booking.type];
-  const t = teachers.find(x=>x.id===booking.teacherId);
+  const t = teachers.find(x=>x.id===booking.teacherId) || {name:booking.teacherName};
   const group = booking.groupId
     ? state.bookings.filter(b=>b.groupId===booking.groupId)
     : [booking];
@@ -2228,13 +2235,19 @@ function openCancel(id){
     </div>
   `);
 
-  $('#confirm-cancel').onclick = ()=>{
-    b.status = 'cancelled';
-    b.refund = refundable ? (b.paidPrice??l.price) : 0;
-    persist();
-    closeModal();
-    render();
-    toast('已取消预约，可在「已取消」中查看');
+  $('#confirm-cancel').onclick = async ()=>{
+    const button = $('#confirm-cancel');
+    button.disabled = true;
+    try {
+      await window.sharkBookings.change(b.id,'cancel');
+      await refreshCloudBookings();
+      closeModal();
+      render();
+      toast('已取消预约；如已付款，请联系鲨鱼英语处理退款');
+    } catch(error) {
+      button.disabled = false;
+      toast('取消失败：'+error.message);
+    }
   };
 }
 
@@ -2344,9 +2357,8 @@ window.addEventListener('focus',scheduleDailyQuoteRefresh);
 
 render();
 scheduleDailyQuoteRefresh();
+refreshCloudBookings().catch(()=>{});
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="account-config.js"></script>
 <script src="home-auth.js"></script>
 </body>
 </html>
