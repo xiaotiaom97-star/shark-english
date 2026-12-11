@@ -63,6 +63,10 @@
       return;
     }
     currentProfile = profile;
+    if (profile.role === 'admin') {
+      location.replace('admin.html');
+      return;
+    }
     $('#auth-area').classList.add('hide');
     $('#dashboard').classList.remove('hide');
     $('#welcome').textContent = profile.full_name + '，你好';
