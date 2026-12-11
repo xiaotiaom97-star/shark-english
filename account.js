@@ -140,7 +140,11 @@
   $('#show-login').onclick = () => showForm('login-form');
   $('#show-signup').onclick = () => showForm('signup-form');
   $('#show-resend').onclick = () => showForm('resend-form');
-  $('#show-reset').onclick = () => showForm('reset-form');
+  $('#show-reset').onclick = () => {
+    const previous = $('#resend-form input[name="email"]').value || $('#login-form input[name="email"]').value;
+    if (previous) $('#reset-form input[name="email"]').value = previous;
+    showForm('reset-form');
+  };
   if (!config.url || !config.publishableKey || !window.supabase) {
     tell('账号服务暂时无法连接，请稍后重试。', 'error');
     $('#auth-area').querySelectorAll('form input,form select,form button').forEach(node => node.disabled = true);
@@ -208,7 +212,7 @@
     busy(form, false);
     if (error?.status === 429) tell('发送太频繁，请稍后再试，并先检查收件箱和垃圾邮件。', 'error');
     else if (error) tell('无法重发验证邮件：' + error.message, 'error');
-    else tell('验证邮件已请求发送。请检查收件箱和垃圾邮件，点击邮件中的链接后再登录。', 'ok');
+    else tell('验证请求已提交。如果邮箱尚未验证，请检查收件箱和垃圾邮件；已经验证的账号通常不会再收到验证邮件，可直接登录。忘记密码请点“忘记密码”。', 'ok');
   });
   $('#reset-form').addEventListener('submit', async (event) => {
     event.preventDefault();
