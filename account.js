@@ -23,6 +23,27 @@
     const button = form.querySelector('button');
     button.disabled = value;
   }
+  function showMailRateLimit(form, error) {
+    const match = /after\s+(\d+)\s+seconds?/i.exec(error?.message || '');
+    if (!match && error?.status !== 429 && error?.code !== 'over_request_rate_limit') return false;
+    let remaining = (match ? Number(match[1]) : 10) + 1;
+    const button = form.querySelector('button');
+    const label = button.textContent;
+    button.disabled = true;
+    tell(`请求太频繁，请等待约 ${remaining} 秒后再试一次。`, 'error');
+    button.textContent = `请等待 ${remaining} 秒`;
+    const timer = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        button.textContent = `请等待 ${remaining} 秒`;
+      } else {
+        clearInterval(timer);
+        button.textContent = label;
+        button.disabled = false;
+      }
+    }, 1000);
+    return true;
+  }
   function adult(birthDate) {
     const d = new Date(birthDate + 'T12:00:00');
     if (Number.isNaN(d.getTime())) return false;
@@ -211,8 +232,8 @@
       options: {emailRedirectTo: location.origin + location.pathname}
     });
     busy(form, false);
-    if (error?.status === 429) tell('发送太频繁，请稍后再试，并先检查收件箱和垃圾邮件。', 'error');
-    else if (error) tell('无法重发验证邮件：' + error.message, 'error');
+    if (error && showMailRateLimit(form, error)) return;
+    if (error) tell('无法重发验证邮件：' + error.message, 'error');
     else tell('验证请求已提交。如果邮箱尚未验证，请检查收件箱和垃圾邮件；已经验证的账号通常不会再收到验证邮件，可直接登录。忘记密码请点“忘记密码”。', 'ok');
   });
   $('#reset-form').addEventListener('submit', async (event) => {
@@ -227,6 +248,7 @@
       redirectTo: location.origin + location.pathname
     });
     busy(form, false);
+    if (error && showMailRateLimit(form, error)) return;
     if (error) tell('无法发送重置链接：' + error.message, 'error');
     else tell('如果这个邮箱已注册，请查收密码重置邮件。', 'ok');
   });
