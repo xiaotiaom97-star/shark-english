@@ -190,6 +190,9 @@
       showForm('resend-form');
       $('#resend-form input[name="email"]').value = String(values.get('email')).trim();
       tell('邮箱尚未验证。请打开验证邮件中的链接；如果没有收到，可在下方重发。', 'error');
+    } else if (error?.code === 'invalid_credentials' || /invalid login credentials/i.test(error?.message || '')) {
+      $('#reset-form input[name="email"]').value = String(values.get('email')).trim();
+      tell('邮箱或密码不正确。请检查输入和浏览器自动填充；忘记密码可点“忘记密码”通过邮箱重置。', 'error');
     } else if (error) tell('登录失败：' + error.message, 'error');
     else { tell('登录成功。', 'ok'); await refreshDashboard(); }
   });
