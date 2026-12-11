@@ -4,11 +4,14 @@
   const config = window.SHARK_ACCOUNT_CONFIG || {};
   const message = $('#message');
   const formIds = ['login-form', 'signup-form', 'resend-form', 'reset-form', 'new-password-form'];
-  const mode = new URLSearchParams(location.search).get('mode');
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode');
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const recoveryLink = mode === 'recovery' || params.get('type') === 'recovery' || fragment.get('type') === 'recovery';
   const initialForm = mode === 'signup' ? 'signup-form' : mode === 'reset' ? 'reset-form' : 'login-form';
   let client;
   let currentProfile;
-  let recoveryMode = false;
+  let recoveryMode = recoveryLink;
 
   function tell(text, type = 'note') {
     message.textContent = text;
@@ -71,7 +74,20 @@
   }
 
   async function refreshDashboard() {
+    if (recoveryMode) {
+      const {data:{session}} = await client.auth.getSession();
+      if (!session) {
+        recoveryMode = false;
+        showForm('reset-form');
+        tell('重置链接无效或已过期。请重新发送重置邮件，并打开最新邮件中的链接。', 'error');
+      } else {
+        showForm('new-password-form');
+        tell('链接已验证，请设置新密码。');
+      }
+      return;
+    }
     const {data:{user}, error:authError} = await client.auth.getUser();
+    if (recoveryMode) { showForm('new-password-form'); tell('请设置新密码。'); return; }
     if (authError || !user) {
       currentProfile = null;
       showForm(initialForm);
@@ -79,6 +95,7 @@
     }
     const {data:profile, error:profileError} = await client.from('profiles')
       .select('id,full_name,phone,role').eq('id', user.id).single();
+    if (recoveryMode) { showForm('new-password-form'); tell('请设置新密码。'); return; }
     if (profileError) {
       tell('无法加载账号资料：' + profileError.message, 'error');
       showForm('login-form');
@@ -176,6 +193,13 @@
   client = window.supabase.createClient(config.url, config.publishableKey, {
     auth: {persistSession: true, autoRefreshToken: true}
   });
+  client.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      recoveryMode = true;
+      showForm('new-password-form');
+      tell('链接已验证，请设置新密码。');
+    }
+  });
 
   $('#signup-form').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -256,6 +280,14 @@
     event.preventDefault();
     const form = event.currentTarget;
     busy(form, true);
+    const {data:{session}} = await client.auth.getSession();
+    if (!session) {
+      busy(form, false);
+      recoveryMode = false;
+      showForm('reset-form');
+      tell('重置链接无效或已过期。请重新发送重置邮件。', 'error');
+      return;
+    }
     const {error} = await client.auth.updateUser({password: String(new FormData(form).get('password'))});
     busy(form, false);
     if (error) tell('密码更新失败：' + error.message, 'error');
@@ -266,13 +298,6 @@
     if (error) tell('退出失败：' + error.message, 'error');
     else { currentProfile = null; tell('已退出。'); showForm('login-form'); }
   };
-  client.auth.onAuthStateChange((event) => {
-    if (event === 'PASSWORD_RECOVERY') {
-      recoveryMode = true;
-      showForm('new-password-form');
-      tell('请设置新密码。');
-    }
-  });
   refreshDashboard().then(() => {
     if (recoveryMode) showForm('new-password-form');
   }).catch(error => tell('账号加载失败：' + error.message, 'error'));
