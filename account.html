@@ -15,8 +15,9 @@
 <h1>你的学习与授课空间</h1>
 <p id="message" role="status" aria-live="polite" class="note"></p>
 <section id="auth-area" class="card">
-  <div class="actions"><button id="show-login">登录</button><button id="show-signup" class="secondary">注册</button><button id="show-reset" class="secondary">忘记密码</button></div>
+  <div class="actions"><button id="show-login">登录</button><button id="show-signup" class="secondary">注册</button><button id="show-resend" class="secondary">重发验证邮件</button><button id="show-reset" class="secondary">忘记密码</button></div>
   <form id="login-form"><h2>邮箱和密码登录</h2><div class="grid"><label>邮箱<input name="email" type="email" required autocomplete="email"></label><label>密码<input name="password" type="password" required autocomplete="current-password"></label></div><div class="actions"><button>登录</button></div></form>
+  <form id="resend-form" class="hide"><h2>重发邮箱验证邮件</h2><label>注册邮箱<input name="email" type="email" required autocomplete="email"></label><p class="note">请在收件箱和垃圾邮件中查找来自“鲨鱼英语 Shark English”的邮件，并点击其中的验证链接。不要重复注册。</p><div class="actions"><button>发送验证邮件</button></div></form>
   <form id="signup-form" class="hide"><h2>注册账号</h2><div class="grid">
     <label>身份<select name="requested_role"><option value="student">学生</option><option value="teacher">申请成为老师</option></select></label>
     <label>真实姓名<input name="full_name" required minlength="2" maxlength="100" autocomplete="name"></label>
@@ -32,5 +33,5 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="account-config.js?v=20261209-registration"></script>
-<script src="account.js"></script>
+<script src="account.js?v=20261211-email-confirmation"></script>
 </body></html>

@@ -3,7 +3,7 @@
   const $ = (selector) => document.querySelector(selector);
   const config = window.SHARK_ACCOUNT_CONFIG || {};
   const message = $('#message');
-  const formIds = ['login-form', 'signup-form', 'reset-form', 'new-password-form'];
+  const formIds = ['login-form', 'signup-form', 'resend-form', 'reset-form', 'new-password-form'];
   const initialForm = new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup-form' : 'login-form';
   let client;
   let currentProfile;
@@ -135,6 +135,7 @@
 
   $('#show-login').onclick = () => showForm('login-form');
   $('#show-signup').onclick = () => showForm('signup-form');
+  $('#show-resend').onclick = () => showForm('resend-form');
   $('#show-reset').onclick = () => showForm('reset-form');
   if (!config.url || !config.publishableKey || !window.supabase) {
     tell('账号服务暂时无法连接，请稍后重试。', 'error');
@@ -181,8 +182,26 @@
       email: String(values.get('email')).trim(), password: String(values.get('password'))
     });
     busy(form, false);
-    if (error) tell('登录失败：' + error.message, 'error');
+    if (error?.code === 'email_not_confirmed' || /email not confirmed/i.test(error?.message || '')) {
+      showForm('resend-form');
+      $('#resend-form input[name="email"]').value = String(values.get('email')).trim();
+      tell('邮箱尚未验证。请打开验证邮件中的链接；如果没有收到，可在下方重发。', 'error');
+    } else if (error) tell('登录失败：' + error.message, 'error');
     else { tell('登录成功。', 'ok'); await refreshDashboard(); }
+  });
+  $('#resend-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const email = String(new FormData(form).get('email')).trim();
+    busy(form, true);
+    const {error} = await client.auth.resend({
+      type: 'signup', email,
+      options: {emailRedirectTo: location.origin + location.pathname}
+    });
+    busy(form, false);
+    if (error?.status === 429) tell('发送太频繁，请稍后再试，并先检查收件箱和垃圾邮件。', 'error');
+    else if (error) tell('无法重发验证邮件：' + error.message, 'error');
+    else tell('验证邮件已请求发送。请检查收件箱和垃圾邮件，点击邮件中的链接后再登录。', 'ok');
   });
   $('#reset-form').addEventListener('submit', async (event) => {
     event.preventDefault();
