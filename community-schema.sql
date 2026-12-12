@@ -40,6 +40,9 @@ begin
   'admins',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'name',p.full_name))
     from public.profiles p where p.role='admin'
     and exists(select 1 from public.profiles mine where mine.id=me and mine.role in ('teacher','teacher_pending'))),'[]'::jsonb)
+  ,'teachers',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'name',p.full_name,'role',p.role))
+    from public.profiles p where p.role in ('teacher','teacher_pending')
+    and exists(select 1 from public.profiles mine where mine.id=me and mine.role='admin')),'[]'::jsonb)
  );
 end $$;
 create or replace function public.request_friend(p_email text)
