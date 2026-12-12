@@ -26,6 +26,15 @@
     if (error) throw new Error(error.message);
     return data;
   };
+  async function refreshUnread() {
+    if (document.hidden) return;
+    const data = await rpc('community_unread_counts');
+    const count = Number(data?.total) || 0;
+    const badge = $('#community-unread');
+    badge.hidden = count === 0;
+    badge.textContent = count > 99 ? '99+' : String(count);
+    badge.setAttribute('aria-label', `${count} 条未读消息`);
+  }
   const button = (label,action) => {
     const el = node('button',label);
     el.addEventListener('click',async () => {
@@ -203,6 +212,9 @@
     const {data:profile,error:profileError}=await client.from('profiles')
       .select('role').eq('id',user.id).single();
     if (profileError||profile?.role!=='admin') { message('当前账号没有管理员权限。','error'); return; }
+    refreshUnread().catch(()=>{});
+    setInterval(()=>refreshUnread().catch(()=>{}),15000);
+    document.addEventListener('visibilitychange',()=>refreshUnread().catch(()=>{}));
     await load();
   })().catch(error=>message('后台加载失败：'+error.message,'error'));
 })();

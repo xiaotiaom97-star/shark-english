@@ -7,6 +7,7 @@
 <style>
 :root{font-family:Arial,"Microsoft YaHei",sans-serif;color:#202444;background:#f6f7fc}
 *{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #e5e7f0;padding:16px max(20px,calc((100% - 1000px)/2));display:flex;align-items:center;gap:12px}header img{width:38px;border-radius:10px}header a{margin-left:auto;color:#394bc9;text-decoration:none}main{max-width:1000px;margin:38px auto;padding:0 20px}h1{font-size:30px}h2{font-size:21px}.card{background:#fff;padding:28px;border:1px solid #e5e7f0;border-radius:16px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}label{display:block;font-size:14px}input,select,textarea{width:100%;margin-top:7px;padding:12px;border:1px solid #cfd4e3;border-radius:8px;font:inherit}button{border:0;border-radius:8px;padding:12px 18px;background:#4054d6;color:white;cursor:pointer;font:inherit}button.secondary{background:#eef0ff;color:#3447bb}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.note{color:#656b82;line-height:1.6}.error{color:#b12e34}.ok{color:#177552}.course{border:1px solid #e4e7f0;padding:16px;border-radius:10px;margin:10px 0}.course strong{display:block;margin-bottom:6px}.hide{display:none}@media(max-width:640px){.grid{grid-template-columns:1fr}main{margin:20px auto}.card{padding:20px}}
+.unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:5px;border-radius:10px;background:#e63b4d;color:#fff;font-size:11px;font-weight:700}.unread-badge[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -29,10 +30,10 @@
   <form id="reset-form" class="hide"><h2>通过邮箱找回密码</h2><label>注册邮箱<input name="email" type="email" required autocomplete="email"></label><p class="note">我们会向注册邮箱发送重置链接。不会使用容易猜到的密保问题。</p><div class="actions"><button>发送重置链接</button></div></form>
   <form id="new-password-form" class="hide"><h2>设置新密码</h2><label>新密码（至少 12 位）<input name="password" type="password" required minlength="12" autocomplete="new-password"></label><div class="actions"><button>保存新密码</button></div></form>
 </section>
-<section id="dashboard" class="hide"><div class="card"><h2 id="welcome"></h2><p id="identity" class="note"></p><div class="actions"><a href="community.html">好友與站內聊天</a><a href="speaking.html">每日口語練習</a></div><div class="actions"><button id="logout" class="secondary">退出登录</button></div></div><div class="card"><h2 id="booking-title"></h2><div id="bookings"></div></div><div class="card"><h2 id="review-title"></h2><div id="reviews"></div></div></section>
+<section id="dashboard" class="hide"><div class="card"><h2 id="welcome"></h2><p id="identity" class="note"></p><div class="actions"><a href="community.html">好友與站內聊天 <span id="community-unread" class="unread-badge" hidden aria-label="未读消息"></span></a><a href="speaking.html">每日口語練習</a></div><div class="actions"><button id="logout" class="secondary">退出登录</button></div></div><div class="card"><h2 id="booking-title"></h2><div id="bookings"></div></div><div class="card"><h2 id="review-title"></h2><div id="reviews"></div></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="account-config.js?v=20261209-registration"></script>
 <script src="analytics.js?v=20261213-admin" data-page="account"></script>
-<script src="account.js?v=20261212-recovery-flow"></script>
+<script src="account.js?v=20261213-unread"></script>
 </body></html>

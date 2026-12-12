@@ -72,6 +72,16 @@
   function roleLabel(role) {
     return ({student:'学生', teacher_pending:'老师申请待审核', teacher:'老师'})[role] || role;
   }
+  async function refreshUnread() {
+    if (document.hidden || $('#dashboard').classList.contains('hide')) return;
+    const {data, error} = await client.rpc('community_unread_counts');
+    if (error) return;
+    const count = Number(data?.total) || 0;
+    const badge = $('#community-unread');
+    badge.hidden = count === 0;
+    badge.textContent = count > 99 ? '99+' : String(count);
+    badge.setAttribute('aria-label', `${count} 条未读消息`);
+  }
 
   async function refreshDashboard() {
     if (recoveryMode) {
@@ -108,6 +118,7 @@
     }
     $('#auth-area').classList.add('hide');
     $('#dashboard').classList.remove('hide');
+    refreshUnread().catch(() => {});
     $('#welcome').textContent = profile.full_name + '，你好';
     $('#identity').textContent = `${roleLabel(profile.role)} · ${user.email} · ${profile.phone}`;
     $('#booking-title').textContent = profile.role === 'teacher' ? '我的授课预约' : '我的课程与购买记录';
@@ -193,6 +204,9 @@
   client = window.supabase.createClient(config.url, config.publishableKey, {
     auth: {persistSession: true, autoRefreshToken: true}
   });
+  setInterval(() => refreshUnread().catch(() => {}), 15000);
+  document.addEventListener('visibilitychange', () => refreshUnread().catch(() => {}));
+  window.addEventListener('focus', () => refreshUnread().catch(() => {}));
   client.auth.onAuthStateChange((event) => {
     if (event === 'PASSWORD_RECOVERY') {
       recoveryMode = true;
