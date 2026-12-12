@@ -75,6 +75,8 @@ svg.icon{
   margin-left:auto;background:#e1e5ff;border-radius:5px;
   padding:1px 6px;font-size:10px;
 }
+.unread-badge{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e63b4d;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1}
+.unread-badge[hidden]{display:none}
 .sidebar-bottom{margin-top:auto}
 .invite{
   padding:20px 15px;background:#f7f7fc;border:1px solid #f0f0f6;
@@ -558,6 +560,8 @@ svg.icon{
     min-height:48px;padding:4px 3px;
   }
   .mobile-nav button.active{color:var(--blue)}
+  .mobile-nav button{position:relative;min-width:0;font-size:10px}
+  .mobile-nav .unread-badge{position:absolute;top:0;left:calc(50% + 5px);margin:0;min-width:16px;height:16px;font-size:9px}
   .mobile-nav .icon{width:19px;height:19px}
   .course-card{flex-wrap:wrap;padding:18px;gap:13px}
   .course-info{min-width:180px}
@@ -606,6 +610,7 @@ const icons = {
   book:'<path d="M12 6c-2-1.4-5-2-9-1v14c4-1 7-.4 9 1 2-1.4 5-2 9-1V5c-4-1-7-.4-9 1Zm0 0v14"/>',
   wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 8V6a2 2 0 0 1 2-2h12m0 8h4v5h-4a2.5 2.5 0 0 1 0-5Z"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4m0 3h.01"/>',
+  chat:'<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4.5 2v-5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11.5h8m-8 3h5"/>',
   arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
   chevron:'<path d="m9 5 7 7-7 7"/>',
   globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
@@ -1036,6 +1041,7 @@ const nav = [
   ['home','home','品牌首页'],
   ['learning','wallet','优惠活动'],
   ['speaking','book','口语练习'],
+  ['community','chat','好友聊天'],
   ['teachers','search','发现老师'],
   ['courses','calendar','我的课程'],
   ['saved','heart','收藏老师'],
@@ -1066,6 +1072,7 @@ function render(){
             data-nav="${p}" aria-label="${t}">
             ${icon(i)}
             <span>${t}</span>
+            ${p==='community' ? '<span class="unread-badge" data-community-unread hidden aria-label="未读消息"></span>' : ''}
             ${p==='courses' && activeBookings().length ? `
               <span class="count">${activeBookings().length}</span>
             ` : ''}
@@ -1146,6 +1153,7 @@ function render(){
         <button data-nav="${p}" aria-label="${t}" class="${state.page===p?'active':''}">
           ${icon(i)}
           ${t}
+          ${p==='community' ? '<span class="unread-badge" data-community-unread hidden aria-label="未读消息"></span>' : ''}
         </button>
       `).join('')}
     </nav>
@@ -1160,6 +1168,7 @@ function render(){
 
   bindCommon();
   bindFilters();
+  window.updateCommunityBadges?.();
 }
 
 function content(){
@@ -1674,6 +1683,7 @@ function help(){
 
 function navigate(page){
   if(page==='speaking'){location.href='speaking.html';return;}
+  if(page==='community'){location.href='community.html';return;}
   state.page = page;
   state.filter = 'all';
   state.query = '';
@@ -2358,6 +2368,6 @@ render();
 scheduleDailyQuoteRefresh();
 refreshCloudBookings().catch(()=>{});
 </script>
-<script src="home-auth.js"></script>
+<script src="home-auth.js?v=20261213-unread"></script>
 </body>
 </html>
