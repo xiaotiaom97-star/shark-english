@@ -5,30 +5,39 @@
 <title>运营后台 · 鲨鱼英语</title>
 <link rel="icon" href="sharkenglish-avatar.png">
 <style>
-:root{font-family:Arial,"Microsoft YaHei",sans-serif;color:#202444;background:#f6f7fc}*{box-sizing:border-box}
-body{margin:0}header{background:#fff;border-bottom:1px solid #e4e7f0;padding:16px max(18px,calc((100% - 1180px)/2));display:flex;gap:12px;align-items:center}
-header img{width:38px;border-radius:10px}header a{margin-left:auto;color:#4054d6;text-decoration:none}
-main{max-width:1180px;margin:30px auto;padding:0 18px}h1{margin-bottom:8px}h2{font-size:20px}
-.card{background:#fff;border:1px solid #e4e7f0;border-radius:14px;padding:22px;margin:18px 0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#fff;border:1px solid #e4e7f0;border-radius:12px;padding:17px}.stat strong{display:block;font-size:26px;margin-top:7px}
-.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px}th,td{text-align:left;border-bottom:1px solid #e8eaf2;padding:12px 10px;vertical-align:top}th{background:#f9faff;font-size:13px}td{font-size:14px;line-height:1.5}
-small{display:block;color:#677087}button,select{font:inherit;border-radius:8px;padding:9px 11px}button{background:#4054d6;color:#fff;border:0;cursor:pointer}button.secondary{background:#edf0ff;color:#3447bb}button:disabled{opacity:.5;cursor:not-allowed}select{border:1px solid #ccd3e4;max-width:200px}.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.note{color:#687087;line-height:1.6}.error{color:#ad2633}.ok{color:#147153}.badge{display:inline-block;background:#edf0ff;color:#3447bb;padding:4px 8px;border-radius:6px}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.card{padding:15px}main{margin-top:18px}}
+:root{font-family:Inter,Arial,"Microsoft YaHei",sans-serif;color:#192245;background:#f4f6fb}*{box-sizing:border-box}
+body{margin:0}button,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;background:#4259dd;color:#fff;padding:10px 15px;font-weight:650}button:hover{filter:brightness(.95)}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#eef1ff;color:#354bc4}
+header{background:#fff;border-bottom:1px solid #e4e8f1;padding:15px max(20px,calc((100% - 1320px)/2));display:flex;align-items:center;gap:12px}header img{width:38px;height:38px;border-radius:11px}header strong{font-size:16px}header a{margin-left:auto;color:#4054d6;text-decoration:none;font-size:14px}
+main{max-width:1320px;margin:28px auto 60px;padding:0 20px}h1,h2,p{margin-top:0}h1{font-size:32px;letter-spacing:-.04em;margin-bottom:8px}h2{font-size:20px;letter-spacing:-.025em;margin-bottom:15px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;color:#a9c4ff;margin-bottom:9px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:25px;background:linear-gradient(117deg,#1d2858,#293e9b 65%,#3159b1);color:#fff;border-radius:22px;padding:30px 34px;box-shadow:0 14px 28px #1e318619}.hero h1{color:#fff}.hero p{color:#cbd6fa;margin:0;line-height:1.6}.hero-side{text-align:right;min-width:230px}.hero-date{font-size:15px;font-weight:650;margin-bottom:14px}.hero button{background:#fff;color:#273c9a}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:29px 0 13px}.section-title h2{margin:0}.section-title p{font-size:13px;color:#77809a;margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#fff;border:1px solid #e4e8f1;border-radius:16px;padding:19px 20px;min-height:138px;box-shadow:0 3px 14px #29335a08}.metric-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.metric-label{color:#56617a;font-size:14px;font-weight:650}.metric-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#eef1ff;color:#4358d5;font-size:18px}.metric strong{display:block;font-size:31px;letter-spacing:-.04em;margin:11px 0 4px;line-height:1.1;font-variant-numeric:tabular-nums}.metric small{color:#8590a7;line-height:1.4;font-size:12px}.metric.primary{border-color:#aab9ff;background:#f9faff}.metric.primary strong{color:#344bc7}
+.panel-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:16px}.panel{background:#fff;border:1px solid #e4e8f1;border-radius:17px;padding:22px;min-width:0;box-shadow:0 3px 14px #29335a08}.panel-head{display:flex;justify-content:space-between;align-items:start;gap:14px}.panel-head p{font-size:13px;color:#7a849b;line-height:1.5;margin:0}.panel-head h2{margin-bottom:5px}.switches{display:flex;background:#f2f4fc;border-radius:9px;padding:3px;white-space:nowrap}.switches button{background:transparent;color:#60708d;padding:6px 10px;font-size:12px}.switches button.active{background:#fff;color:#354bc4;box-shadow:0 1px 4px #2631681c}
+.chart{height:205px;display:flex;align-items:end;gap:10px;padding-top:25px}.chart-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;height:100%}.chart-bar-wrap{flex:1;width:100%;display:flex;align-items:end;justify-content:center}.chart-bar{width:min(30px,75%);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(#6e82f7,#4156d9)}.chart-day:last-child .chart-bar{background:linear-gradient(#64d6c6,#219f9c)}.chart-value{font-size:11px;color:#60708d;font-variant-numeric:tabular-nums}.chart-date{font-size:11px;color:#8691a6;white-space:nowrap}.chart-empty{color:#8390aa;font-size:14px;align-self:center;margin:auto}
+.queue{display:grid;gap:10px}.queue-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:11px;background:#f7f8fc}.queue-item .dot{width:9px;height:9px;border-radius:50%;background:#e5ab42;flex:none}.queue-item:nth-child(2) .dot{background:#6179e5}.queue-item:nth-child(3) .dot{background:#2cafa2}.queue-item span{color:#5d6880;font-size:14px}.queue-item strong{margin-left:auto;font-size:18px}.queue-note{font-size:12px;color:#8892a7;line-height:1.5;margin:14px 0 0}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar label{font-size:13px;color:#68738d}.toolbar select{margin-left:7px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1020px}th,td{text-align:left;border-bottom:1px solid #e9ecf4;padding:13px 10px;vertical-align:top}th{background:#f8f9fd;color:#65718b;font-size:12px;font-weight:750}td{font-size:13px;line-height:1.55}td strong{font-size:13px}td small{display:block;color:#7c879e;font-size:12px}select{border:1px solid #cbd2e2;border-radius:9px;padding:9px 10px;max-width:215px;background:#fff}.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.actions button{padding:8px 10px;font-size:12px}.badge{display:inline-block;background:#eef1ff;color:#344bc2;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:700}.note{color:#68748e;line-height:1.6;font-size:13px}.error{color:#ad2633}.ok{color:#147153}.footnote{color:#8791a6;font-size:12px;line-height:1.6;margin:10px 0 0}
+@media(max-width:1000px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-grid{grid-template-columns:1fr}}@media(max-width:600px){main{padding:0 13px;margin-top:14px}.hero{padding:24px 21px;display:block}.hero h1{font-size:26px}.hero-side{text-align:left;margin-top:18px}.hero-date{margin-bottom:9px}.metrics{gap:9px}.metric{padding:15px;min-height:131px}.metric strong{font-size:26px}.metric small{font-size:11px}.panel{padding:17px}.section-title{align-items:start;display:block}.section-title p{margin-top:5px}}
 </style>
 </head>
 <body>
-<header><img src="sharkenglish-avatar.png" alt=""><strong>鲨鱼英语 · 运营后台</strong><a href="index.html?browse=1">返回网站</a></header>
+<header><img src="sharkenglish-avatar.png" alt=""><strong>鲨鱼英语 · 运营后台</strong><a href="index.html?browse=1">查看网站 ↗</a></header>
 <main>
-<h1>预约与收款</h1>
-<p class="note">预约不等于付款。请先在微信账单中核实实际到账，再标记付款、分配已审核老师；课程结束后人工核实上课情况。</p>
-<p id="message" role="status" aria-live="polite" class="note">正在加载…</p>
-<div class="toolbar"><button id="refresh" class="secondary">刷新记录</button><label>筛选状态 <select id="filter"><option value="all">全部</option><option value="pending_payment">待核款</option><option value="paid">已核款待分配</option><option value="confirmed">已确认待上课</option><option value="completed">已完成</option><option value="cancelled">已取消</option></select></label></div>
-<section id="stats" class="stats" aria-label="预约统计"></section>
-<section class="card"><h2>最近 500 条预约</h2><div class="scroll"><table><thead><tr><th>预约 / 套餐</th><th>学生</th><th>课程与时间</th><th>金额与付款</th><th>状态</th><th>操作</th></tr></thead><tbody id="bookings"></tbody></table></div></section>
-<section class="card"><h2>待审核老师</h2><p class="note">核实申请资料并确认合格后，才可批准老师。已批准老师会出现在课程分配列表。</p><div class="scroll"><table><thead><tr><th>姓名</th><th>邮箱</th><th>电话</th><th>操作</th></tr></thead><tbody id="applications"></tbody></table></div></section>
+  <section class="hero"><div><div class="eyebrow">SHARK ENGLISH / OPERATIONS</div><h1>运营总览</h1><p>访问、账号、预约和收款，一页掌握今天的业务。</p></div><div class="hero-side"><div id="today-date" class="hero-date">北京时间 · 加载中</div><button id="refresh">↻ 刷新数据</button></div></section>
+  <p id="message" role="status" aria-live="polite" class="note" style="margin:12px 3px 0">正在加载运营数据…</p>
+  <div class="section-title"><h2>今日概况</h2><p>按北京时间 00:00–23:59 统计 · 点击刷新获取最新数据</p></div>
+  <section id="metrics" class="metrics" aria-label="今日运营指标"></section>
+  <p class="footnote">访问统计从启用后开始记录；“独立访客”按同一浏览器去重，不等于精确自然人数。已登录活跃账号指当天登录状态下访问过网站的去重账号。管理员登录状态下的访问不计入访客指标。</p>
+  <div class="panel-grid">
+    <section class="panel"><div class="panel-head"><div><h2>近 7 日趋势</h2><p id="chart-description">每日独立访客</p></div><div class="switches" aria-label="趋势切换"><button id="chart-visitors" class="active" type="button">访客</button><button id="chart-revenue" type="button">核款金额</button></div></div><div id="chart" class="chart" role="img" aria-label="近 7 日趋势"></div></section>
+    <section class="panel"><div class="panel-head"><div><h2>待处理事项</h2><p>优先处理核款，再分配老师与审核申请</p></div></div><div id="queue" class="queue"></div><p class="queue-note">预约不会自动变成已付款；请先查微信账单中的真实到账记录。</p></section>
+  </div>
+  <div class="section-title"><h2>预约与收款</h2><p>显示最近 500 节课；上方金额统计基于全部数据库记录</p></div>
+  <section class="panel"><div class="toolbar"><label>筛选状态 <select id="filter"><option value="all">全部</option><option value="pending_payment">待核款</option><option value="paid">已核款待分配</option><option value="confirmed">已确认待上课</option><option value="completed">已完成</option><option value="cancelled">已取消</option></select></label><span id="booking-count" class="note"></span></div><div class="scroll"><table><thead><tr><th>预约 / 套餐</th><th>学生</th><th>课程与时间</th><th>金额与付款</th><th>状态</th><th>操作</th></tr></thead><tbody id="bookings"></tbody></table></div></section>
+  <div class="section-title"><h2>老师申请</h2><p>审核资料与授课资格后再批准</p></div>
+  <section class="panel"><div class="scroll"><table><thead><tr><th>姓名</th><th>邮箱</th><th>电话</th><th>操作</th></tr></thead><tbody id="applications"></tbody></table></div></section>
+  <p class="footnote">“今日核款金额”是预约的英镑标价之和，以管理员标记核实付款的日期归属；不代表微信实际到账人民币、提现金额或扣除退款后的净收入。</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="account-config.js"></script>
-<script src="admin.js?v=20261211-admin"></script>
+<script src="admin.js?v=20261213-overview"></script>
 </body></html>

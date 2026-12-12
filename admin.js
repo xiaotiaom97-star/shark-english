@@ -7,6 +7,8 @@
     auth:{persistSession:true,autoRefreshToken:true}
   });
   let overview = {bookings:[],teachers:[],applications:[]};
+  let metrics = {today:{},trend:[]};
+  let chartMode = 'visitors';
   const node = (tag,text) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent = String(text);
@@ -35,9 +37,13 @@
     return el;
   };
   async function load() {
-    overview = await rpc('admin_get_overview');
+    [overview,metrics] = await Promise.all([
+      rpc('admin_get_overview'), rpc('admin_get_metrics')
+    ]);
     render();
-    message('数据已更新。');
+    message('数据已更新 · '+new Intl.DateTimeFormat('zh-CN',{
+      timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit'
+    }).format(new Date())+'（北京时间）','ok');
   }
   const cell = (row,...children) => {
     const td = node('td');
@@ -46,20 +52,81 @@
     return td;
   };
   const small = (text) => node('small',text);
+  const number = value => Number(value || 0).toLocaleString('zh-CN');
+  const pounds = value => '£'+Number(value || 0).toLocaleString('en-GB',{
+    minimumFractionDigits:2,maximumFractionDigits:2
+  });
+  function renderMetrics() {
+    $('#today-date').textContent = new Intl.DateTimeFormat('zh-CN',{
+      timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'long'
+    }).format(new Date())+' · 北京时间';
+    const today = metrics.today || {};
+    const cards = [
+      ['独立访客',number(today.visitors),'全站访问的去重浏览器','◉',true],
+      ['首页访客',number(today.home_visitors),'打开首页的去重浏览器','⌂'],
+      ['页面浏览量',number(today.page_views),'全站页面打开次数','▤'],
+      ['已登录活跃账号',number(today.active_accounts),'登录状态下访问的去重账号','♙'],
+      ['新注册账号',number(today.new_users),'今日新增 · 累计 '+number(today.total_users),'＋'],
+      ['新预约订单',number(today.new_orders),'套餐按一笔订单计算','▦'],
+      ['今日核款金额',pounds(today.verified_amount),'已核实 '+number(today.verified_orders)+' 笔订单','£',true],
+      ['待核款金额',pounds(today.pending_amount),'待核实 '+number(today.pending_orders)+' 笔订单','◷']
+    ];
+    const holder=$('#metrics'); holder.replaceChildren();
+    for (const [label,value,caption,icon,primary] of cards) {
+      const card=node('article'); card.className='metric'+(primary?' primary':'');
+      const head=node('div'); head.className='metric-head';
+      const symbol=node('span',icon); symbol.className='metric-icon';
+      const labelNode=node('span',label); labelNode.className='metric-label';
+      head.append(labelNode,symbol);
+      card.append(head,node('strong',value),small(caption));
+      holder.append(card);
+    }
+    renderChart();
+    const queue=$('#queue'); queue.replaceChildren();
+    const paid=(overview.bookings||[]).filter(b=>b.status==='paid').length;
+    const items=[
+      ['待核款订单',number(today.pending_orders)],
+      ['待分配老师的课',number(paid)],
+      ['待审核老师',number((overview.applications||[]).length)]
+    ];
+    for (const [label,value] of items) {
+      const item=node('div'); item.className='queue-item';
+      const dot=node('i'); dot.className='dot'; dot.setAttribute('aria-hidden','true');
+      item.append(dot,node('span',label),node('strong',value)); queue.append(item);
+    }
+  }
+  function renderChart() {
+    const points=metrics.trend||[];
+    const chart=$('#chart'); chart.replaceChildren();
+    $('#chart-visitors').classList.toggle('active',chartMode==='visitors');
+    $('#chart-revenue').classList.toggle('active',chartMode==='verified_amount');
+    $('#chart-description').textContent=chartMode==='visitors'?'每日独立访客':'每日核款预约英镑标价';
+    if (!points.length) { chart.append(node('div','暂无趋势数据')); return; }
+    const max=Math.max(1,...points.map(day=>Number(day[chartMode]||0)));
+    chart.setAttribute('aria-label','近 7 日'+(chartMode==='visitors'?'独立访客':'核款金额')+'趋势');
+    for (const day of points) {
+      const value=Number(day[chartMode]||0);
+      const col=node('div'); col.className='chart-day';
+      const wrap=node('div'); wrap.className='chart-bar-wrap';
+      const bar=node('div'); bar.className='chart-bar';
+      bar.style.height=(value?Math.max(5,value/max*100):2)+'%';
+      bar.title=day.date+' · '+(chartMode==='visitors'?number(value):pounds(value));
+      wrap.append(bar);
+      col.append(wrap,node('span',chartMode==='visitors'?number(value):'£'+number(value)),
+        node('span',String(day.date).slice(5)));
+      col.children[1].className='chart-value';
+      col.children[2].className='chart-date';
+      chart.append(col);
+    }
+  }
   function render() {
     const bookings = overview.bookings || [];
-    const stats = $('#stats');
-    stats.replaceChildren();
-    for (const [status,label] of [['pending_payment','待核款'],['paid','已核款待分配'],['confirmed','已确认'],['completed','已完成']]) {
-      const card = node('div');
-      card.className = 'stat';
-      card.append(node('span',label),node('strong',bookings.filter(b=>b.status===status).length));
-      stats.append(card);
-    }
+    renderMetrics();
     const body = $('#bookings');
     body.replaceChildren();
     const filter = $('#filter').value;
     const shown = bookings.filter(b=>filter==='all'||b.status===filter);
+    $('#booking-count').textContent='当前显示 '+number(shown.length)+' 节课';
     if (!shown.length) {
       const row=node('tr'); cell(row,node('span','暂无该状态的预约。')).colSpan=6; body.append(row);
     }
@@ -126,6 +193,8 @@
     }
   }
   $('#filter').addEventListener('change',render);
+  $('#chart-visitors').addEventListener('click',()=>{chartMode='visitors';renderChart();});
+  $('#chart-revenue').addEventListener('click',()=>{chartMode='verified_amount';renderChart();});
   $('#refresh').addEventListener('click',()=>load().catch(e=>message(e.message,'error')));
   (async()=>{
     if (!client) { message('账号服务暂时无法连接。','error'); return; }
