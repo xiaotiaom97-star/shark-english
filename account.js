@@ -147,8 +147,8 @@
         card.append(el('p', `${formatDate(booking.starts_at)} · £${Number(booking.price_gbp).toFixed(2)} · ${statusLabel(booking.status)}`));
         if (booking.teacher_name) card.append(el('small', '意向老师：' + booking.teacher_name + '（待核实）'));
         if (booking.status === 'confirmed') {
-          const join = el('a', '进入一对一课堂');
-          join.href = 'classroom.html?booking=' + encodeURIComponent(booking.id);
+          const join = el('a', '腾讯会议 · 进入课堂');
+          join.href = 'meeting.html?booking=' + encodeURIComponent(booking.id);
           card.append(join);
         }
         if (booking.status === 'completed') {

@@ -47,7 +47,7 @@
   function join(b, now) {
     if (!assigned(b) || now < start(b)-900000 || now > end(b)+900000) return null;
     const link = node('a',tr('Enter classroom →','进入课堂 →'),'go');
-    link.href = 'classroom.html?booking='+encodeURIComponent(b.id);
+    link.href = 'meeting.html?booking='+encodeURIComponent(b.id);
     return link;
   }
   function render() {
@@ -92,7 +92,14 @@
       const card=node('article','','row');
       const state = {completed:tr('Completed','已完课'),cancelled:tr('Cancelled','已取消'),
         confirmed:end(b)<=now?tr('Awaiting completion','待核实完课'):tr('Confirmed','已确认')}[b.status];
-      card.append(details(b),join(b,now)||node('span',state,'pill'));
+      const controls=node('div','','actions');
+      controls.append(join(b,now)||node('span',state,'pill'));
+      if (assigned(b) && now<=end(b)+900000) {
+        const setup=node('a',tr('Set up VooV','设置腾讯会议'));
+        setup.href='meeting.html?booking='+encodeURIComponent(b.id);
+        controls.append(setup);
+      }
+      card.append(details(b),controls);
       $('lessons').append(card);
     }
     $('reviews').replaceChildren();

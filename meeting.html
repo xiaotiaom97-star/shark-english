@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>VooV Meeting · 鲨鱼英语</title>
+<link rel="icon" href="sharkenglish-avatar.png">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#18254b;background:#f3f6fd;font:16px/1.6 system-ui,sans-serif}
+main,header{width:min(92%,720px);margin:24px auto}
+header{display:flex;gap:12px;align-items:center}header a{margin-left:auto}img{border-radius:12px}
+main{background:white;border-radius:24px;overflow:hidden;box-shadow:0 15px 46px #1828580e}
+section{padding:clamp(18px,4vw,32px)}.hero{background:linear-gradient(125deg,#172866,#455ae3);color:white}
+h1,h2,p{margin:0 0 10px}h1{font-size:26px}h2{font-size:20px}small{font-size:14px}
+a{color:#304abc;font-weight:600}button,.primary{display:inline-block;font:inherit;font-weight:600;border:none;border-radius:12px;padding:12px 16px;background:#e8eeff;color:#233887;text-decoration:none;cursor:pointer;margin:6px 4px 6px 0}
+.primary{background:#374ed0;color:white}[hidden]{display:none!important}
+button:disabled{opacity:.5}textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #a6b2d4;font:inherit;resize:vertical}
+form{border-top:1px solid #e2e7f4;background:#fafbff}#notice{color:#a13727}#saved{overflow-wrap:anywhere;color:#495f85}
+</style></head><body>
+<header><img src="sharkenglish-avatar.png" width="42" alt=""><strong>Shark English</strong><a href="account.html">返回 · Back</a></header>
+<main>
+<section class="hero"><small>腾讯会议国际版 · VooV Meeting</small><h1 id="course">一对一课堂 · Private lesson</h1><div id="times"></div></section>
+<section>
+<p role="status" id="state">正在核验预约… Checking booking…</p>
+<a class="primary" id="enter" hidden rel="noopener noreferrer" target="_blank">加入会议 · Join VooV Meeting ↗</a>
+<button id="reload">刷新 · Refresh</button>
+<p id="notice" role="alert"></p>
+<small>点击入会将打开腾讯官方页面。音视频由会议客户端管理。<br>Join via the official meeting page. Use VooV for audio and video.</small>
+</section>
+<form id="setup" hidden><section>
+<h2>设置会议 · Set up VooV</h2>
+<p>请在 <a href="https://voovmeeting.com/" target="_blank" rel="noopener noreferrer">VooV Meeting</a> 或腾讯会议为本节课单独建会，开启等候室并复制邀请链接。请勿使用个人固定会议室。</p>
+<p>Schedule a separate meeting for this lesson, enable the waiting room and paste the invitation below. Only the join link is saved.</p>
+<p id="saved"></p>
+<label for="invite">邀请链接或邀请全文 · Link or invitation</label>
+<textarea rows="3" id="invite" placeholder="https://voovmeeting.com/s/…" autocomplete="off"></textarea>
+<button class="primary" id="save">保存 · Save</button>
+<button type="button" id="remove" hidden>解除绑定 · Unlink</button>
+<p role="status" id="result"></p>
+</section></form></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="account-config.js?v=20261209-registration"></script>
+<script src="analytics.js?v=20261213-admin" data-page="classroom"></script>
+<script src="meeting.js"></script></body></html>

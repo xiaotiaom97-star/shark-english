@@ -156,6 +156,11 @@
       const badge=node('span',labels[b.status]||b.status); badge.className='badge';
       cell(row,badge,b.completed_at?small('完成：'+date(b.completed_at,'Asia/Shanghai')):small(''));
       const actions=node('div'); actions.className='actions';
+      if (b.status==='confirmed' && b.teacher_id) {
+        const setup=node('a','设置腾讯会议');
+        setup.href='meeting.html?booking='+encodeURIComponent(b.id);
+        actions.append(setup);
+      }
       if (b.status==='pending_payment') actions.append(button(b.group_id?'核实整组到账':'核实到账',async()=>{
         if (!confirm('是否已在微信账单中核实这笔实际到账？未到账请取消。')) return;
         const note=prompt('填写微信账单核对备注（如收款时间、付款人备注或交易单号；不要填写密码）：');
