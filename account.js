@@ -112,8 +112,8 @@
       return;
     }
     currentProfile = profile;
-    if (profile.role === 'admin') {
-      location.replace('admin.html');
+    if (profile.role === 'admin' || profile.role === 'teacher') {
+      location.replace(profile.role === 'teacher' ? 'teacher.html' : 'admin.html');
       return;
     }
     $('#auth-area').classList.add('hide');
@@ -121,21 +121,20 @@
     refreshUnread().catch(() => {});
     $('#welcome').textContent = profile.full_name + '，你好';
     $('#identity').textContent = `${roleLabel(profile.role)} · ${user.email} · ${profile.phone}`;
-    $('#booking-title').textContent = profile.role === 'teacher' ? '我的授课预约' : '我的课程与购买记录';
-    $('#review-title').textContent = profile.role === 'teacher' ? '学生评价' : '课程评价';
+    $('#booking-title').textContent = profile.role === 'teacher_pending' ? '老师申请进度' : '我的课程与购买记录';
+    $('#review-title').textContent = '课程评价';
     const bookingsNode = $('#bookings');
     const reviewsNode = $('#reviews');
     bookingsNode.replaceChildren();
     reviewsNode.replaceChildren();
     if (profile.role === 'teacher_pending') {
-      bookingsNode.append(el('p', '老师申请正在审核。审核通过后，这里会显示分配给你的课程。', 'note'));
+      bookingsNode.append(el('p', '老师申请正在审核。通过后刷新页面即可进入老师工作台。Your application is under review. Refresh after approval to open your teaching dashboard.', 'note'));
       reviewsNode.append(el('p', '暂无评价。', 'note'));
       return;
     }
-    const teacher = profile.role === 'teacher';
     const {data:bookings, error:bookingError} = await client.from('course_bookings')
       .select('id,course_name,starts_at,price_gbp,status,student_id,teacher_id,teacher_name')
-      .eq(teacher ? 'teacher_id' : 'student_id', user.id)
+      .eq('student_id', user.id)
       .order('starts_at', {ascending:false});
     if (bookingError) {
       bookingsNode.append(el('p', '无法读取预约：' + bookingError.message, 'error'));
@@ -146,14 +145,13 @@
         const card = el('div', null, 'course');
         card.append(el('strong', booking.course_name));
         card.append(el('p', `${formatDate(booking.starts_at)} · £${Number(booking.price_gbp).toFixed(2)} · ${statusLabel(booking.status)}`));
-        if (!teacher && booking.teacher_name) card.append(el('small', '意向老师：' + booking.teacher_name + '（待核实）'));
-        if (teacher) card.append(el('small', '学员编号：' + booking.student_id.slice(0, 8)));
+        if (booking.teacher_name) card.append(el('small', '意向老师：' + booking.teacher_name + '（待核实）'));
         if (booking.status === 'confirmed') {
           const join = el('a', '进入一对一课堂');
           join.href = 'classroom.html?booking=' + encodeURIComponent(booking.id);
           card.append(join);
         }
-        if (!teacher && booking.status === 'completed') {
+        if (booking.status === 'completed') {
           const form = el('form');
           form.innerHTML = '<label>评分<select name="rating" required><option value="5">5 星</option><option value="4">4 星</option><option value="3">3 星</option><option value="2">2 星</option><option value="1">1 星</option></select></label><label>评价<textarea name="comment" required minlength="1" maxlength="1000"></textarea></label><div class="actions"><button>提交评价</button></div>';
           form.addEventListener('submit', async (event) => {
@@ -175,7 +173,7 @@
     }
     const {data:reviews, error:reviewError} = await client.from('course_reviews')
       .select('booking_id,rating,comment,created_at')
-      .eq(teacher ? 'teacher_id' : 'student_id', user.id)
+      .eq('student_id', user.id)
       .order('created_at', {ascending:false});
     if (reviewError) reviewsNode.append(el('p', '无法读取评价：' + reviewError.message, 'error'));
     else if (!reviews.length) reviewsNode.append(el('p', '暂无评价。', 'note'));
