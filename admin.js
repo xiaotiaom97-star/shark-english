@@ -207,6 +207,20 @@
       }));
       applicants.append(row);
     }
+    const approved=$('#approved-teachers');
+    approved.replaceChildren();
+    const teachers=(overview.teachers||[]).filter(t=>t.id!==ownerTeacher?.id);
+    if (!teachers.length) {
+      const row=node('tr'); cell(row,node('span','尚无已开通的老师账号。')).colSpan=3; approved.append(row);
+    }
+    for (const t of teachers) {
+      const row=node('tr');
+      cell(row,node('strong',t.name));
+      cell(row,node('span',t.email));
+      const badge=node('span','已开通老师工作台'); badge.className='badge';
+      cell(row,badge);
+      approved.append(row);
+    }
   }
   $('#filter').addEventListener('change',render);
   $('#chart-visitors').addEventListener('click',()=>{chartMode='visitors';renderChart();});
