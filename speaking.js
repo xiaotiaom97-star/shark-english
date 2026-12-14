@@ -90,6 +90,14 @@
       return;
     }
     area.append(make('div',current.scene+' · '+(mode==='new'?'新句':'复习'),'scene'));
+    const illustration=window.SHARK_SPEAKING_ART?.(current);
+    if(illustration){
+      const picture=make('div',null,'scene-picture');
+      picture.setAttribute('role','img');
+      picture.setAttribute('aria-label',illustration.label);
+      picture.innerHTML=illustration.svg;
+      area.append(picture);
+    }
     area.append(make('div',current.chinese,'prompt'));
     area.append(make('p','请先自己组织英文。输入完整句子后提交，也可以先看参考表达。','instruction'));
     const form=make('form');
