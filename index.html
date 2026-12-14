@@ -1057,13 +1057,13 @@ function activeBookings(){
 
 const nav = [
   ['home','home','品牌首页'],
+  ['teachers','search','发现老师'],
+  ['pricing','wallet','课程与价格'],
+  ['courses','calendar','我的课程'],
   ['learning','wallet','优惠活动'],
   ['speaking','book','口语练习'],
   ['community','chat','好友聊天'],
-  ['teachers','search','发现老师'],
-  ['courses','calendar','我的课程'],
   ['saved','heart','收藏老师'],
-  ['pricing','wallet','课程与价格']
 ];
 
 function brand(){
@@ -1167,7 +1167,7 @@ function render(){
     </div>
 
     <nav class="mobile-nav" aria-label="移动端导航">
-      ${nav.filter(x=>x[0]!=='pricing').map(([p,i,t])=>`
+      ${nav.filter(x=>x[0]!=='saved').map(([p,i,t])=>`
         <button data-nav="${p}" aria-label="${t}" class="${state.page===p?'active':''}">
           ${icon(i)}
           ${t}
