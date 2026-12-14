@@ -860,6 +860,24 @@ const teachers = [
   }
 ];
 
+async function loadLiveTeachers(){
+  if(!window.supabase || !window.SHARK_ACCOUNT_CONFIG?.url) return;
+  const cfg=window.SHARK_ACCOUNT_CONFIG;
+  const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+  const {data,error}=await client.rpc('public_list_teachers');
+  if(error || !Array.isArray(data)) return;
+  for(const row of data){
+    if(teachers.some(t=>t.backendId===row.id)) continue;
+    const photo=row.photo_path?client.storage.from('teacher-photos').getPublicUrl(row.photo_path).data.publicUrl:'sharkenglish-avatar.png';
+    teachers.unshift({id:'teacher-'+row.id,backendId:row.id,name:row.name,uni:row.headline||'鲨鱼英语已审核老师',photo,
+      rating:'—',lessons:0,bio:row.bio||'欢迎预约我的口语课程，我们一起练习自然表达。',
+      tags:['Small Talk','日常英语','雅思口语'],types:['talk','general','ielts'],verified:true,
+      rates:{talk:Number(row.rate_talk),general:Number(row.rate_general),ielts:Number(row.rate_ielts)}});
+  }
+  render();
+  await refreshCloudBookings();
+}
+
 /* 在这里修改课程价格及课程时长。 */
 const lessons = {
   talk:{
@@ -1375,29 +1393,29 @@ function teacherCard(t){
   return `
     <article class="teacher-card">
       <div class="teacher-top">
-        <img class="teacher-avatar" src="${t.photo}"
-          alt="${t.name}" loading="lazy">
+        <img class="teacher-avatar" src="${esc(t.photo)}"
+          alt="${esc(t.name)}" loading="lazy">
         <div>
           <h3>
-            ${t.name.split(' ')[0]}
+            ${esc(t.name.split(' ')[0])}
           </h3>
           <div class="uni">
             <span class="flag">🇬🇧</span>${esc(t.uni)}
           </div>
         </div>
         <button class="save ${saved?'saved':''}"
-          data-save="${t.id}"
-          aria-label="${saved?'取消收藏':'收藏'} ${t.name}"
+          data-save="${esc(t.id)}"
+          aria-label="${saved?'取消收藏':'收藏'} ${esc(t.name)}"
           aria-pressed="${saved}">
           ${icon('heart')}
         </button>
       </div>
 
       <div class="rating">
-        <span>老师资料待核实</span>
+        <span>${t.verified?'已审核老师':'老师资料待核实'}</span>
       </div>
 
-      <p class="teacher-bio">${t.bio}</p>
+      <p class="teacher-bio">${esc(t.bio)}</p>
 
       <div class="tags">
         ${t.tags.map(tag=>`<span class="tag">${tag}</span>`).join('')}
@@ -1405,10 +1423,10 @@ function teacherCard(t){
 
       <div class="teacher-bottom">
         <div class="price">
-          £${lesson.price}
+          £${t.rates?.[type] ?? lesson.price}
           <span>/ ${lesson.duration} 分钟${state.filter==='all'?'起':''}</span>
         </div>
-        <button class="book-btn" data-book="${t.id}" data-type="${type}">
+        <button class="book-btn" data-book="${esc(t.id)}" data-type="${type}">
           预约课程 ↗
         </button>
       </div>
@@ -1498,13 +1516,13 @@ function courses(){
 
         return `
           <article class="course-card">
-            <img class="teacher-avatar" src="${t.photo}" alt="${t.name}">
+            <img class="teacher-avatar" src="${esc(t.photo)}" alt="${esc(t.name)}">
             <div class="course-info">
               <span class="status ${cancel?'cancelled':''}">
                 ${cancel?'已取消':b.status==='pending-payment'?'待人工核款 · 课堂未开放':b.status==='paid'?'已核款 · 等待确认老师':'已确认 · 等待上课'}
               </span>
               ${!cancel?'<div class="payment-progress" aria-label="付款进度"><span class="current">① 已提交预约</span><span>② 等待人工核实到账</span><span>③ 核实后通知老师</span></div>':''}
-              <h3>${l.name} · ${t.name}${b.groupId?' · 九折套餐':''}</h3>
+              <h3>${l.name} · ${esc(t.name)}${b.groupId?' · 九折套餐':''}</h3>
               <p>
                 ${formatTime(b.start)} · ${zoneLabel()} · ${l.duration} 分钟
               </p>
@@ -1955,10 +1973,11 @@ function drawBooking(){
   const d = bookingDraft;
   const t = teachers.find(t=>t.id===d.teacherId);
   const l = lessons[d.type];
+  const currentPrice = t.rates?.[d.type] ?? l.price;
   const slots = slotsForDay(d.day);
   const bundle = d.bundleCount>1;
   const finalStep = d.starts.length===d.bundleCount-1;
-  const original = l.price*d.bundleCount;
+  const original = currentPrice*d.bundleCount;
   const discounted = Math.round(original*90)/100;
 
   showModal(`
@@ -1979,10 +1998,10 @@ function drawBooking(){
     </div>
 
     <div class="booking-teacher">
-      <img src="${t.photo}" alt="${t.name}">
+      <img src="${esc(t.photo)}" alt="${esc(t.name)}">
       <div>
-        <strong>${t.name} <span style="font-size:12px">🇬🇧</span></strong>
-        <small>${t.uni}</small>
+        <strong>${esc(t.name)} <span style="font-size:12px">🇬🇧</span></strong>
+        <small>${esc(t.uni)}</small>
       </div>
     </div>
 
@@ -1994,7 +2013,7 @@ function drawBooking(){
           data-lesson="${id}" ${d.existingId || (bundle && (d.starts.length || (d.bundleCount===5 && id!=='talk') || (d.bundleCount===3 && id==='talk')))?'disabled':''}>
           <strong>${lessons[id].name}</strong>
           <span>
-            £${lessons[id].price}
+            £${t.rates?.[id] ?? lessons[id].price}
             <small>/ ${lessons[id].duration} 分钟</small>
           </span>
         </button>
@@ -2033,7 +2052,7 @@ function drawBooking(){
             : '含 20% 平台佣金，无额外平台服务费'}
         </small>
       </div>
-      <strong>${d.existingId?'£0':bundle?`<del style="font-size:13px;color:var(--muted)">£${original.toFixed(2)}</del> £${discounted.toFixed(2)}`:`£${l.price}`}</strong>
+      <strong>${d.existingId?'£0':bundle?`<del style="font-size:13px;color:var(--muted)">£${original.toFixed(2)}</del> £${discounted.toFixed(2)}`:`£${currentPrice}`}</strong>
     </div>
 
     ${finalStep ? `<label class="micro"
@@ -2102,6 +2121,7 @@ function drawBooking(){
 
 async function confirmBooking(){
   const d = bookingDraft;
+  const t = teachers.find(x=>x.id===d.teacherId);
 
   if(!d.time) return toast('请先选择一个上课时间');
 
@@ -2133,7 +2153,7 @@ async function confirmBooking(){
       saved = await window.sharkBookings.change(d.existingId,'reschedule',start);
     }else{
       saved = await window.sharkBookings.create(
-        teachers.find(x=>x.id===d.teacherId).name,d.type,[...d.starts,start]);
+        (t.backendId||t.name),d.type,[...d.starts,start]);
     }
     await refreshCloudBookings();
   }catch(error){
@@ -2147,8 +2167,6 @@ async function confirmBooking(){
   }
 
   const l = lessons[d.type];
-  const t = teachers.find(x=>x.id===d.teacherId);
-
   if(!d.existingId){
     const booking = state.bookings.find(b=>b.id===saved[0].id);
     state.offer=null;
@@ -2170,7 +2188,7 @@ async function confirmBooking(){
           : '预约好了，期待你的开口！'}
       </h3>
       <p>
-        ${t.name} · ${l.name}<br>
+        ${esc(t.name)} · ${l.name}<br>
         <strong>${formatTime(start)} · ${zoneLabel()}</strong><br>
         ${l.duration} 分钟 ·
         ${d.existingId?'改期费用 £0':`课程金额 £${l.price}`}<br>
@@ -2201,7 +2219,7 @@ function showPayment(booking){
     <div class="modal-header"><h2>付款方式 · 鲨鱼英语</h2><button class="close-btn" data-close aria-label="关闭付款页面">×</button></div>
     <div class="payment-brand"><img src="sharkenglish-avatar.png" alt="鲨鱼英语头像"><span>鲨鱼英语</span></div>
     <div class="payment-progress" aria-label="付款进度"><span class="current">① 预约申请已提交</span><span>② 等待人工核实到账</span><span>③ 核实后才通知老师</span></div>
-    <p class="payment-note" style="text-align:center">预约申请号 ${esc((booking.groupId||booking.id).slice(-6).toUpperCase())}<br>${t.name} · ${l.name} · ${group.length} 节<br>${group.map((b,i)=>`${i+1}. ${formatTime(b.start)} ${zoneLabel()}`).join('<br>')}<br><strong>标价合计 £${amount.toFixed(2)}${booking.groupId?'（九折）':''}</strong></p>
+    <p class="payment-note" style="text-align:center">预约申请号 ${esc((booking.groupId||booking.id).slice(-6).toUpperCase())}<br>${esc(t.name)} · ${l.name} · ${group.length} 节<br>${group.map((b,i)=>`${i+1}. ${formatTime(b.start)} ${zoneLabel()}`).join('<br>')}<br><strong>标价合计 £${amount.toFixed(2)}${booking.groupId?'（九折）':''}</strong></p>
     <div class="payment-qr-crop"><img src="payment-qr-original.jpg" alt="微信收款二维码；请使用另一部手机扫描"></div>
     <p class="payment-note"><strong>付款前请先联系鲨鱼英语确认老师、档期及应付人民币金额。</strong>页面老师资料尚待核实。扫码可能产生真实付款；微信付款不会自动通知本站。付款后请提供预约申请号和凭证，等待人工确认。请在微信付款页核对实际收款方。</p>
     <button class="secondary full" id="view-courses">返回我的课程</button>
@@ -2260,103 +2278,9 @@ function openCancel(id){
   };
 }
 
-/* 静态网站无法代发邮件；申请人须在自己的邮箱中确认发送。 */
+/* 老师先创建账号，之后在老师工作台完善资料。 */
 function applyModal(){
-  showModal(`
-    <div class="modal-header">
-      <div>
-        <h2>成为一座语言的桥。</h2>
-        <p>英国大学生英语陪练 · 邮件申请</p>
-      </div>
-      <button class="close-btn" data-close aria-label="关闭">×</button>
-    </div>
-
-    <p class="micro" style="margin:20px 0">
-      用你的语言，陪伴别人成长。
-      平台暂定佣金 20%，老师获得课程价格的 80%。
-      填写后会生成一封发往鲨鱼英语的邮件。请在你的邮箱中点击“发送”，申请才会送达。
-    </p>
-
-    <form id="apply-form">
-      <div class="form-grid">
-        <label>
-          英文姓名
-          <input name="name" required maxlength="60"
-            placeholder="Your full name">
-        </label>
-
-        <label>
-          联系邮箱
-          <input name="email" type="email" required
-            placeholder="you@example.com">
-        </label>
-
-        <label class="wide">
-          英国就读大学
-          <input name="university" required maxlength="100"
-            placeholder="University name">
-        </label>
-
-        <label class="wide">
-          希望教授的课程
-          <select name="type">
-            <option>Small Talk</option>
-            <option>日常英语</option>
-            <option>雅思口语</option>
-          </select>
-        </label>
-
-        <label class="wide">
-          简单介绍自己
-          <textarea name="intro" required maxlength="500" rows="3"
-            placeholder="你的兴趣、学习背景与陪练经验"></textarea>
-        </label>
-      </div>
-
-      <p class="micro">
-        请暂勿填写身份证件号码或上传证件。正式申请仍需人工核实身份、在读信息及适用的教学背景。
-      </p>
-
-      <button class="primary full" style="margin-top:18px" type="submit">
-        生成申请邮件 ${icon('arrow')}
-      </button>
-    </form>
-  `);
-
-  $('#apply-form').onsubmit = e=>{
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const name = String(form.get('name')||'').trim();
-    const email = String(form.get('email')||'').trim();
-    const university = String(form.get('university')||'').trim();
-    const type = String(form.get('type')||'').trim();
-    const intro = String(form.get('intro')||'').trim();
-    const recipient = 'xiaotiaom97@gmail.com';
-    const subject = `鲨鱼英语老师申请 · ${name}`;
-    const body = `英文姓名：${name}\n联系邮箱：${email}\n英国就读大学：${university}\n希望教授的课程：${type}\n个人介绍：\n${intro}`;
-    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    showModal(`
-      <div class="success">
-        <div class="success-mark">✉</div>
-        <h3>申请邮件已准备好</h3>
-        <p>
-          收件人：${recipient}<br>
-          点击下方按钮打开邮箱，并亲自点击“发送”。<br>
-          在发送前，资料不会离开你的设备。
-        </p>
-        <button class="primary" id="open-application-email">打开邮箱发送 ${icon('arrow')}</button>
-        <p>如果没有弹出邮箱程序，可复制下面的内容，在 Gmail 中新建邮件发给上方地址。</p>
-        <textarea readonly id="application-email-copy" aria-label="申请邮件内容" style="width:100%;min-height:140px;padding:12px;border:1px solid var(--line);border-radius:8px">${esc(subject)}\n\n${esc(body)}</textarea>
-        <button class="secondary full" id="copy-application-email" style="margin-top:10px">复制邮件内容</button>
-      </div>
-    `);
-    $('#open-application-email').onclick=()=>{window.location.href=mailto};
-    $('#copy-application-email').onclick=async()=>{
-      try{await navigator.clipboard.writeText(`${subject}\n\n${body}`);toast('已复制，请在邮箱中粘贴并发送')}
-      catch{const input=$('#application-email-copy');input.select();toast('请复制选中的内容并在邮箱中发送')}
-    };
-  };
+  location.href = 'account.html?mode=signup&role=teacher';
 }
 
 document.addEventListener('visibilitychange',()=>{
@@ -2367,6 +2291,7 @@ window.addEventListener('focus',scheduleDailyQuoteRefresh);
 render();
 scheduleDailyQuoteRefresh();
 refreshCloudBookings().catch(()=>{});
+loadLiveTeachers().catch(()=>{});
 </script>
 <script src="home-auth.js?v=20261213-unread"></script>
 </body>

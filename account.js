@@ -9,6 +9,7 @@
   const fragment = new URLSearchParams(location.hash.slice(1));
   const recoveryLink = mode === 'recovery' || params.get('type') === 'recovery' || fragment.get('type') === 'recovery';
   const initialForm = mode === 'signup' ? 'signup-form' : mode === 'reset' ? 'reset-form' : 'login-form';
+  if (params.get('role') === 'teacher') document.querySelector('#signup-form select[name="requested_role"]').value = 'teacher';
   let client;
   let currentProfile;
   let recoveryMode = recoveryLink;
@@ -113,8 +114,8 @@
     }
     currentProfile = profile;
     const owner = profile.role === 'admin' && user.email?.toLowerCase() === 'zy382@exeter.ac.uk';
-    if (profile.role === 'teacher' || (profile.role === 'admin' && !(owner && mode === 'student'))) {
-      location.replace(profile.role === 'teacher' ? 'teacher.html' : 'admin.html');
+    if (profile.role === 'teacher' || profile.role === 'teacher_pending' || (profile.role === 'admin' && !(owner && mode === 'student'))) {
+      location.replace(profile.role === 'admin' ? 'admin.html' : 'teacher.html');
       return;
     }
     $('#owner-switch').hidden = !owner;

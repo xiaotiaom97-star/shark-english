@@ -27,7 +27,7 @@
    for(const r of data.outgoing)$('#outgoing').append(el('div',r.name));
    if(!data.outgoing.length)$('#outgoing').append(el('p','暫無待接受申請'));
    const seen=new Set();
-   for(const c of [...data.friends,...data.admins,...data.teachers]){if(seen.has(c.id))continue;seen.add(c.id);
+   for(const c of [...data.friends,...data.admins,...data.teachers,...(data.students||[]),...(data.assigned_teachers||[])]){if(seen.has(c.id))continue;seen.add(c.id);
      const b=el('button',c.name+(c.role==='admin'||data.admins.some(a=>a.id===c.id)?' · 管理員':''));b.className='person'+(peer?.id===c.id?' active':'');
      b.dataset.peerId=c.id;b.dataset.name=c.name;
      const count=Number(unread.by_sender?.[c.id])||0,badge=el('span',count>99?'99+':String(count));
@@ -36,7 +36,9 @@
      b.onclick=()=>{peer=c;$('#peer-name').textContent='與 '+c.name+' 聊天';
        $('#contacts').querySelectorAll('.person').forEach(x=>x.classList.toggle('active',x===b));
        messages().catch(e=>say(e.message,'error'))};$('#contacts').append(b)}
-   if(!seen.size)$('#contacts').append(el('p','暫無好友'));
+   if(!seen.size)$('#contacts').append(el('p','暫無好友或已分配的師生'));
+   const requested=new URLSearchParams(location.search).get('peer');
+   if(/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(requested||'')&&!peer&&seen.has(requested)) $('#contacts').querySelector(`[data-peer-id="${requested}"]`)?.click();
    const total=Number(unread.total)||0;
    document.title=(total?`(${total>99?'99+':total}) `:'')+'好友与聊天 · 鲨鱼英语';
  }

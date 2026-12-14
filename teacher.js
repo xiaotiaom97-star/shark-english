@@ -20,7 +20,7 @@
   const length = b => b.duration_minutes || 60;
   const end = b => start(b) + length(b)*60000;
   const assigned = b => b.status === 'confirmed';
-  let profile, lessons, feedback, db, filter = 'upcoming', loading = false;
+  let profile, lessons, feedback, tutor, students=[], db, filter = 'upcoming', loading = false, profileFormReady=false;
   const back = () => {
     $('content').hidden = true;
     location.replace('account.html');
@@ -72,7 +72,7 @@
       $('next').replaceChildren(hero);
     }
     const rating = feedback?.length ? (feedback.reduce((a,r)=>a+Number(r.rating),0)/feedback.length).toFixed(1)+' / 5' : '—';
-    $('stats').replaceChildren(...[[tr('Today (UK)','今日课程（英国）'),today.length],[tr('Completed','已完成'),done.length],[tr('Average rating','平均评分'),rating]].map(([title,value])=>{
+    $('stats').replaceChildren(...[[tr('Upcoming','待上课程'),upcoming.length],[tr('Today (UK)','今日课程（英国）'),today.length],[tr('Completed','已完成'),done.length],[tr('Average rating','平均评分'),rating]].map(([title,value])=>{
       const box=node('div','','stat');
       box.append(node('small',title),node('strong',value));
       return box;
@@ -111,7 +111,42 @@
         node('p',review.comment),node('small',date(review.created_at,uk,true)+tr(' UK',' 英国时间')));
       $('reviews').append(card);
     }
+    const approved=profile.role==='teacher'||profile.role==='admin';
+    $('approval-state').textContent=approved?tr('Approved tutor · Ready for assignments','已通过审核 · 可接课'):tr('Account active · Awaiting approval for assignments','账号已开通 · 等待管理员审核后接课');
+    $('approval-state').classList.toggle('ready',approved);
+    $('students').replaceChildren();
+    if (!students.length) $('students').append(node('p',tr('No students assigned yet.','暂无已分配学生。'),'muted'));
+    for (const student of students) {
+      const row=node('div','','student-row');
+      const info=node('div','');
+      info.append(node('strong',student.name),node('small',student.email));
+      const link=node('a',tr('Message →','发消息 →'));
+      link.href='community.html?peer='+encodeURIComponent(student.id);
+      row.append(info,link);
+      $('students').append(row);
+    }
     $('content').hidden=false;
+  }
+  async function showTutorProfile() {
+    if (!profileFormReady) {
+      const f=$('profile-form').elements;
+      f.headline.value=tutor?.headline||'';
+      f.bio.value=tutor?.bio||'';
+      f.cv_summary.value=tutor?.cv_summary||'';
+      const r=$('rates-form').elements;
+      r.talk.value=tutor?.rate_talk ?? 6;
+      r.general.value=tutor?.rate_general ?? 15;
+      r.ielts.value=tutor?.rate_ielts ?? 17;
+      profileFormReady=true;
+    }
+    if (tutor?.photo_path) {
+      $('profile-photo').src=db.storage.from('teacher-photos').getPublicUrl(tutor.photo_path).data.publicUrl;
+    }
+    if (tutor?.cv_path) {
+      const {data}=await db.storage.from('teacher-cvs').createSignedUrl(tutor.cv_path,300);
+      $('cv-link').hidden=!data?.signedUrl;
+      if (data?.signedUrl) $('cv-link').href=data.signedUrl;
+    }
   }
   async function refresh() {
     if (loading) return;
@@ -131,23 +166,30 @@
       const p=await db.from('profiles').select('id,full_name,role').eq('id',user.id).single();
       if (p.error) throw p.error;
       const owner=p.data.role==='admin' && user.email?.toLowerCase()==='zy382@exeter.ac.uk';
-      if (p.data.role!=='teacher' && !owner) return back();
+      if (!['teacher','teacher_pending'].includes(p.data.role) && !owner) return back();
       $('owner-switch').hidden=!owner;
-      const [bookings,reviews,unread]=await Promise.all([
+      const [bookings,reviews,unread,tutorData,roster]=await Promise.all([
         db.from('course_bookings').select('id,student_id,course_name,starts_at,duration_minutes,status')
           .eq('teacher_id',user.id).in('status',['confirmed','completed','cancelled']).order('starts_at'),
         db.from('course_reviews').select('booking_id,rating,comment,created_at')
           .eq('teacher_id',user.id).order('created_at',{ascending:false}),
-        db.rpc('community_unread_counts')
+        db.rpc('community_unread_counts'),
+        db.from('teacher_profiles').select('*').eq('teacher_id',user.id).maybeSingle(),
+        db.rpc('teacher_student_roster')
       ]);
       if (bookings.error) throw bookings.error;
+      if (tutorData.error) throw tutorData.error;
+      if (roster.error) throw roster.error;
       profile=p.data;
       lessons=bookings.data;
       feedback=reviews.error ? null : reviews.data;
+      tutor=tutorData.data;
+      students=roster.data||[];
       const count=Number(unread.data?.total)||0;
       $('badge').hidden=!count;
       $('badge').textContent=count>99?'99+':count;
       $('notice').textContent='';
+      await showTutorProfile();
       render();
     } catch {
       profile=null;
@@ -172,6 +214,50 @@
     render();
   };
   $('refresh').onclick=refresh;
+  const saveProfile=async patch=>{
+    const {data:{user}}=await db.auth.getUser();
+    const {data,error}=await db.from('teacher_profiles').upsert({teacher_id:user.id,...patch},{onConflict:'teacher_id'}).select().single();
+    if (error) throw error;
+    tutor=data;
+    return data;
+  };
+  $('profile-form').onsubmit=async e=>{
+    e.preventDefault();
+    const button=e.target.querySelector('button');button.disabled=true;
+    try {
+      const form=new FormData(e.target);
+      await saveProfile({headline:String(form.get('headline')).trim(),bio:String(form.get('bio')).trim(),cv_summary:String(form.get('cv_summary')).trim()});
+      $('profile-message').textContent=tr('Profile saved.','资料已保存。');
+    } catch(e) {$('profile-message').textContent=e.message} finally {button.disabled=false}
+  };
+  $('rates-form').onsubmit=async e=>{
+    e.preventDefault();
+    const button=e.target.querySelector('button');button.disabled=true;
+    try {
+      const form=new FormData(e.target);
+      await saveProfile({rate_talk:Number(form.get('talk')),rate_general:Number(form.get('general')),rate_ielts:Number(form.get('ielts'))});
+      $('profile-message').textContent=tr('Rates saved.','报价已保存。');
+    } catch(e) {$('profile-message').textContent=e.message} finally {button.disabled=false}
+  };
+  async function upload(inputId,buttonId,bucket,types,maxBytes,column) {
+    const file=$(inputId).files[0],button=$(buttonId);
+    if (!file || !types.includes(file.type) || file.size>maxBytes) {
+      $('profile-message').textContent=tr('Choose a supported file within the size limit.','请选择符合格式和大小要求的文件。');return;
+    }
+    button.disabled=true;
+    try {
+      const {data:{user}}=await db.auth.getUser();
+      const ext=file.type==='application/pdf'?'pdf':file.type.split('/')[1].replace('jpeg','jpg');
+      const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
+      const {error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+      if (error) throw error;
+      await saveProfile({[column]:path});
+      await showTutorProfile();
+      $('profile-message').textContent=tr('File uploaded.','文件已上传。');
+    } catch(e) {$('profile-message').textContent=e.message} finally {button.disabled=false}
+  }
+  $('upload-photo').onclick=()=>upload('photo-file','upload-photo','teacher-photos',['image/jpeg','image/png','image/webp'],5*1024*1024,'photo_path');
+  $('upload-cv').onclick=()=>upload('cv-file','upload-cv','teacher-cvs',['application/pdf'],10*1024*1024,'cv_path');
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
   setInterval(()=>{if(!document.hidden)refresh()},30000);

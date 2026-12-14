@@ -10,6 +10,7 @@
   let metrics = {today:{},trend:[]};
   let chartMode = 'visitors';
   let ownerTeacher = null;
+  let accounts = [];
   const node = (tag,text) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent = String(text);
@@ -47,9 +48,12 @@
     return el;
   };
   async function load() {
-    [overview,metrics] = await Promise.all([
-      rpc('admin_get_overview'), rpc('admin_get_metrics')
+    [overview,metrics,accounts] = await Promise.all([
+      rpc('admin_get_overview'), rpc('admin_get_metrics'), rpc('admin_list_accounts')
     ]);
+    const todayKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    metrics.today.total_users=accounts.length;
+    metrics.today.new_users=accounts.filter(a=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(a.created_at))===todayKey).length;
     if (ownerTeacher && !overview.teachers.some(t=>t.id===ownerTeacher.id)) overview.teachers.push(ownerTeacher);
     render();
     message('数据已更新 · '+new Intl.DateTimeFormat('zh-CN',{
@@ -77,7 +81,7 @@
       ['首页访客',number(today.home_visitors),'打开首页的去重浏览器','⌂'],
       ['页面浏览量',number(today.page_views),'全站页面打开次数','▤'],
       ['已登录活跃账号',number(today.active_accounts),'登录状态下访问的去重账号','♙'],
-      ['新注册账号',number(today.new_users),'今日新增 · 累计 '+number(today.total_users),'＋'],
+      ['今日新注册',number(today.new_users),'累计 '+number(today.total_users)+' 个账号（含管理员）','＋'],
       ['新预约订单',number(today.new_orders),'套餐按一笔订单计算','▦'],
       ['今日核款金额',pounds(today.verified_amount),'已核实 '+number(today.verified_orders)+' 笔订单','£',true],
       ['待核款金额',pounds(today.pending_amount),'待核实 '+number(today.pending_orders)+' 笔订单','◷']
@@ -197,7 +201,10 @@
     }
     for (const p of overview.applications||[]) {
       const row=node('tr');
-      cell(row,node('strong',p.name));
+      const info=node('div');info.append(node('strong',p.name));
+      const account=accounts.find(a=>a.id===p.id);
+      if (account) info.append(teacherDetails(account));
+      cell(row,info);
       cell(row,node('span',p.email));
       cell(row,node('span',p.phone));
       cell(row,button('批准成为老师',async()=>{
@@ -215,12 +222,35 @@
     }
     for (const t of teachers) {
       const row=node('tr');
-      cell(row,node('strong',t.name));
+      const info=node('div');info.append(node('strong',t.name));
+      const account=accounts.find(a=>a.id===t.id);
+      if (account) info.append(teacherDetails(account));
+      cell(row,info);
       cell(row,node('span',t.email));
       const badge=node('span','已开通老师工作台'); badge.className='badge';
       cell(row,badge);
       approved.append(row);
     }
+    const list=$('#accounts');list.replaceChildren();
+    $('#total-accounts').textContent='累计 '+number(accounts.length)+' 个账号';
+    $('#account-breakdown').textContent='学生 '+number(accounts.filter(a=>a.role==='student').length)+' · 老师申请 '+number(accounts.filter(a=>a.role==='teacher_pending').length)+' · 已批准老师 '+number(accounts.filter(a=>a.role==='teacher').length)+' · 管理员 '+number(accounts.filter(a=>a.role==='admin').length);
+    for(const a of accounts){
+      const row=node('tr');
+      cell(row,node('strong',a.name));cell(row,node('span',a.email));
+      cell(row,node('span',({student:'学生',teacher_pending:'老师申请',teacher:'已批准老师',admin:'管理员'})[a.role]||a.role));
+      cell(row,node('span',a.verified?'已验证':'未验证'));
+      cell(row,node('span',date(a.created_at,'Asia/Shanghai')));
+      list.append(row);
+    }
+  }
+  function teacherDetails(a){
+    const details=node('details');
+    const summary=node('summary','查看老师资料与报价');details.append(summary);
+    if(a.photo_path){const img=node('img');img.alt='老师头像';img.width=72;img.height=72;img.style.borderRadius='12px';img.style.objectFit='cover';img.src=client.storage.from('teacher-photos').getPublicUrl(a.photo_path).data.publicUrl;details.append(img)}
+    for(const [label,value] of [['简介',a.headline],['教学经历',a.bio],['履历说明',a.cv_summary]]) if(value) details.append(node('p',label+'：'+value));
+    details.append(node('p','报价：Small Talk £'+(a.rate_talk??6)+' · 日常英语 £'+(a.rate_general??15)+' · 雅思口语 £'+(a.rate_ielts??17)));
+    if(a.cv_path){const link=node('a','查看履历 PDF ↗');link.target='_blank';link.rel='noopener noreferrer';details.append(link);client.storage.from('teacher-cvs').createSignedUrl(a.cv_path,300).then(({data})=>{if(data?.signedUrl)link.href=data.signedUrl;else link.textContent='履历暂不可打开'}).catch(()=>{link.textContent='履历暂不可打开'})}
+    return details;
   }
   $('#filter').addEventListener('change',render);
   $('#chart-visitors').addEventListener('click',()=>{chartMode='visitors';renderChart();});

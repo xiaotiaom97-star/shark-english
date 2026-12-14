@@ -36,6 +36,8 @@ main{max-width:1320px;margin:28px auto 60px;padding:0 20px}h1,h2,p{margin-top:0}
   <section class="panel"><div class="toolbar"><label>筛选状态 <select id="filter"><option value="all">全部</option><option value="pending_payment">待核款</option><option value="paid">已核款待分配</option><option value="confirmed">已确认待上课</option><option value="completed">已完成</option><option value="cancelled">已取消</option></select></label><span id="booking-count" class="note"></span></div><div class="scroll"><table><thead><tr><th>预约 / 套餐</th><th>学生</th><th>课程与时间</th><th>金额与付款</th><th>状态</th><th>操作</th></tr></thead><tbody id="bookings"></tbody></table></div></section>
   <div class="section-title"><h2>老师申请</h2><p>审核资料与授课资格后再批准</p></div>
   <section class="panel"><div class="scroll"><table><thead><tr><th>姓名</th><th>邮箱</th><th>电话</th><th>操作</th></tr></thead><tbody id="applications"></tbody></table></div></section>
+  <div class="section-title"><h2>全部注册账号</h2><p>包括管理员、学生和老师；“今日新增”只统计今天注册的人</p></div>
+  <section class="panel"><div class="toolbar"><strong id="total-accounts"></strong><span class="note" id="account-breakdown"></span></div><div class="scroll"><table><thead><tr><th>姓名</th><th>邮箱</th><th>身份</th><th>邮箱验证</th><th>注册时间（北京）</th></tr></thead><tbody id="accounts"></tbody></table></div></section>
   <div class="section-title"><h2>已开通老师</h2><p>批准成功后会出现在这里；仅收到邮件、尚未注册的应聘者不会出现</p></div>
   <section class="panel"><div class="scroll"><table><thead><tr><th>姓名</th><th>邮箱</th><th>状态</th></tr></thead><tbody id="approved-teachers"></tbody></table></div></section>
   <p class="footnote"><a href="meeting.html?preview=1">查看腾讯会议课堂页面预览 ↗</a> · 真实课程需核款、分配老师并绑定每节课的会议链接后才能入会。</p>
@@ -43,5 +45,5 @@ main{max-width:1320px;margin:28px auto 60px;padding:0 20px}h1,h2,p{margin-top:0}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="account-config.js"></script>
-<script src="admin.js?v=multirole2"></script>
+<script src="admin.js?v=teacher-workspace1"></script>
 </body></html>
