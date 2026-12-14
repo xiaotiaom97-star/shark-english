@@ -130,7 +130,9 @@
       if (error || !user) throw error;
       const p=await db.from('profiles').select('id,full_name,role').eq('id',user.id).single();
       if (p.error) throw p.error;
-      if (p.data.role!=='teacher') return back();
+      const owner=p.data.role==='admin' && user.email?.toLowerCase()==='zy382@exeter.ac.uk';
+      if (p.data.role!=='teacher' && !owner) return back();
+      $('owner-switch').hidden=!owner;
       const [bookings,reviews,unread]=await Promise.all([
         db.from('course_bookings').select('id,student_id,course_name,starts_at,duration_minutes,status')
           .eq('teacher_id',user.id).in('status',['confirmed','completed','cancelled']).order('starts_at'),

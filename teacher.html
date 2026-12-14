@@ -10,6 +10,7 @@
 header{background:white;border-bottom:1px solid #e0e5f2}
 nav,main{width:min(1110px,92%);margin:auto}nav,.row,.actions,.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 nav{padding:18px 0}.brand{margin-right:auto;font-size:19px;letter-spacing:-.5px}img{border-radius:12px}
+#owner-switch{display:flex;gap:4px;flex-wrap:wrap}#owner-switch [aria-current=page]{background:#e6ebff}[hidden]{display:none!important}
 button,a{font:inherit;text-decoration:none;color:#304ac7;font-weight:600;cursor:pointer;border:none;background:none;padding:9px 13px;border-radius:10px}
 button:hover,a:hover,[aria-pressed=true]{background:#e6ebff}button:disabled{cursor:default;opacity:.65}
 main{padding:36px 0 60px}.row{justify-content:space-between}.actions{gap:4px}h1,h2,h3,p{margin:0;overflow-wrap:anywhere}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1px}h2{font-size:21px}h3{font-size:17px}small,.muted,time{color:#586787;font-size:14px}
@@ -30,6 +31,7 @@ article p{margin-top:6px;white-space:pre-wrap}.pill{font-size:13px;background:#e
 <body>
 <header><nav><strong class="brand"><img src="sharkenglish-avatar.png" width="40" height="40" alt="">Shark English</strong>
 <a href="community.html"><span id="chat">Messages</span> <span id="badge" hidden></span></a>
+<span id="owner-switch" hidden><a href="account.html?mode=student">学生端</a><a href="teacher.html" aria-current="page">老师工作台</a><a href="admin.html">管理员后台</a></span>
 <a href="index.html?browse=1" id="home">Browse</a><button id="lang">中文</button><button id="logout">Sign out</button></nav></header>
 <main>
 <div class="row"><div><div class="label" id="label">Teaching dashboard</div><h1 id="title">Checking your account…</h1></div>
@@ -42,5 +44,5 @@ article p{margin-top:6px;white-space:pre-wrap}.pill{font-size:13px;background:#e
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="account-config.js?v=20261209-registration"></script>
-<script src="teacher.js?v=voov1"></script>
+<script src="teacher.js?v=multirole1"></script>
 </body></html>

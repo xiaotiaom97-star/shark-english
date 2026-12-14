@@ -9,6 +9,7 @@
   let overview = {bookings:[],teachers:[],applications:[]};
   let metrics = {today:{},trend:[]};
   let chartMode = 'visitors';
+  let ownerTeacher = null;
   const node = (tag,text) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent = String(text);
@@ -49,6 +50,7 @@
     [overview,metrics] = await Promise.all([
       rpc('admin_get_overview'), rpc('admin_get_metrics')
     ]);
+    if (ownerTeacher && !overview.teachers.some(t=>t.id===ownerTeacher.id)) overview.teachers.push(ownerTeacher);
     render();
     message('数据已更新 · '+new Intl.DateTimeFormat('zh-CN',{
       timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit'
@@ -217,6 +219,9 @@
     const {data:profile,error:profileError}=await client.from('profiles')
       .select('role').eq('id',user.id).single();
     if (profileError||profile?.role!=='admin') { message('当前账号没有管理员权限。','error'); return; }
+    const owner=user.email?.toLowerCase()==='zy382@exeter.ac.uk';
+    $('#owner-switch').hidden=!owner;
+    if (owner) ownerTeacher={id:user.id,name:'我自己（管理员）',email:user.email};
     refreshUnread().catch(()=>{});
     setInterval(()=>refreshUnread().catch(()=>{}),15000);
     document.addEventListener('visibilitychange',()=>refreshUnread().catch(()=>{}));

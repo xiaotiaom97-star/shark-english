@@ -112,15 +112,17 @@
       return;
     }
     currentProfile = profile;
-    if (profile.role === 'admin' || profile.role === 'teacher') {
+    const owner = profile.role === 'admin' && user.email?.toLowerCase() === 'zy382@exeter.ac.uk';
+    if (profile.role === 'teacher' || (profile.role === 'admin' && !(owner && mode === 'student'))) {
       location.replace(profile.role === 'teacher' ? 'teacher.html' : 'admin.html');
       return;
     }
+    $('#owner-switch').hidden = !owner;
     $('#auth-area').classList.add('hide');
     $('#dashboard').classList.remove('hide');
     refreshUnread().catch(() => {});
     $('#welcome').textContent = profile.full_name + '，你好';
-    $('#identity').textContent = `${roleLabel(profile.role)} · ${user.email} · ${profile.phone}`;
+    $('#identity').textContent = `${owner ? '学生工作台' : roleLabel(profile.role)} · ${user.email} · ${profile.phone}`;
     $('#booking-title').textContent = profile.role === 'teacher_pending' ? '老师申请进度' : '我的课程与购买记录';
     $('#review-title').textContent = '课程评价';
     const bookingsNode = $('#bookings');

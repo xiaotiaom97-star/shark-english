@@ -2,6 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const booking = new URLSearchParams(location.search).get('booking');
+  const preview = new URLSearchParams(location.search).get('preview') === '1';
   const cfg = window.SHARK_ACCOUNT_CONFIG;
   const valid = /^https:\/\/(?:voovmeeting\.com|www\.voovmeeting\.com|meeting\.tencent\.com)\/(?:s|dm|r|d)\/[A-Za-z0-9_-]+(?:\?[A-Za-z0-9%_=&.-]+)?$/;
   let client, busy=false, current=null;
@@ -75,7 +76,7 @@
   };
   $('remove').onclick=()=>{if(confirm('解除本节课的会议绑定？Unlink this meeting?'))load('')};
   $('reload').onclick=()=>location.reload();
-  if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(booking||'')) {
+  if (!preview && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(booking||'')) {
     $('state').textContent='请从个人课表进入。Open a lesson from your schedule.';
     return;
   }
@@ -84,6 +85,18 @@
     return;
   }
   client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+  if (preview) {
+    (async()=>{
+      const {data:{user}}=await client.auth.getUser();
+      if (!user || user.email?.toLowerCase()!=='zy382@exeter.ac.uk') return location.replace('account.html');
+      const {data:profile}=await client.from('profiles').select('role').eq('id',user.id).single();
+      if (profile?.role!=='admin') return location.replace('account.html');
+      display({course:'雅思口语',start:new Date(Date.now()+86400000).toISOString(),link:null,manage:false,open:true,ended:false});
+      $('state').textContent='课堂页面预览：真实预约核款并分配老师后，老师或管理员绑定腾讯会议链接，学生在开课前 15 分钟看到入会按钮。';
+      $('reload').hidden=true;
+    })().catch(()=>{$('state').textContent='无法加载课堂预览，请刷新重试。'});
+    return;
+  }
   client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){hide();location.replace('account.html')}});
   $('reload').onclick=()=>load();
   load();
