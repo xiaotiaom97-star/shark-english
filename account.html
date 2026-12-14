@@ -8,6 +8,7 @@
 :root{font-family:Arial,"Microsoft YaHei",sans-serif;color:#202444;background:#f6f7fc}
 *{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #e5e7f0;padding:16px max(20px,calc((100% - 1000px)/2));display:flex;align-items:center;gap:12px}header img{width:38px;border-radius:10px}header a{margin-left:auto;color:#394bc9;text-decoration:none}main{max-width:1000px;margin:38px auto;padding:0 20px}h1{font-size:30px}h2{font-size:21px}.card{background:#fff;padding:28px;border:1px solid #e5e7f0;border-radius:16px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}label{display:block;font-size:14px}input,select,textarea{width:100%;margin-top:7px;padding:12px;border:1px solid #cfd4e3;border-radius:8px;font:inherit}button{border:0;border-radius:8px;padding:12px 18px;background:#4054d6;color:white;cursor:pointer;font:inherit}button.secondary{background:#eef0ff;color:#3447bb}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.note{color:#656b82;line-height:1.6}.error{color:#b12e34}.ok{color:#177552}.course{border:1px solid #e4e7f0;padding:16px;border-radius:10px;margin:10px 0}.course strong{display:block;margin-bottom:6px}.hide{display:none}@media(max-width:640px){.grid{grid-template-columns:1fr}main{margin:20px auto}.card{padding:20px}}
 .unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:5px;border-radius:10px;background:#e63b4d;color:#fff;font-size:11px;font-weight:700}[hidden]{display:none!important}
+.review-form{margin-top:16px;padding-top:15px;border-top:1px solid #e7edf0}.review-fieldset{border:0;padding:0;margin:0 0 16px}.review-fieldset legend{font-size:14px;font-weight:700;margin-bottom:8px}.star-rating{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:3px}.star-rating input{position:absolute;opacity:0;width:1px;height:1px}.star-rating label{width:auto;margin:0;padding:1px 3px;font-size:32px;line-height:1.2;color:#cbd4dc;cursor:pointer;transition:color .18s,transform .18s}.star-rating label:hover,.star-rating label:hover ~ label,.star-rating input:checked ~ label{color:#e7a83e}.star-rating label:hover{transform:translateY(-2px)}.star-rating input:focus-visible + label{outline:2px solid #395d74;outline-offset:2px;border-radius:5px}.review-form textarea{min-height:95px;resize:vertical}.review-complete{color:#287569;font-weight:700;margin-bottom:0}
 </style>
 </head>
 <body>
@@ -35,5 +36,5 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="account-config.js?v=20261209-registration"></script>
 <script src="analytics.js?v=20261213-admin" data-page="account"></script>
-<script src="account.js?v=20261214-teacher-workspace"></script>
+<script src="account.js?v=20261214-course-reviews"></script>
 </body></html>

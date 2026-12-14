@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#4959df">
+<meta name="theme-color" content="#233d58">
 <meta name="description" content="鲨鱼英语：与英国大学生练英语，探索 Small Talk、日常英语和雅思口语。">
 <link rel="icon" type="image/png" href="sharkenglish-avatar.png">
 <title>鲨鱼英语 · 让世界聊起来</title>
@@ -420,9 +420,49 @@ svg.icon{
 .landing-section{margin:75px 0}.landing-heading{align-items:end}.landing-heading h2{font-size:34px;line-height:1.25;margin:8px 0 0;letter-spacing:-1.3px}.kicker{font-size:10px;color:var(--blue);font-weight:800;letter-spacing:2px}.value-grid,.landing-courses{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.value-grid article,.landing-courses article{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;transition:transform .2s,box-shadow .2s}.value-grid article:hover,.landing-courses article:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(44,53,115,.09)}.value-grid article>span{font-size:11px;font-weight:800;color:#a3a9dd}.value-grid h3,.landing-courses h3{font-size:18px;margin:25px 0 12px}.value-grid p,.landing-courses p{color:var(--muted);line-height:1.75;margin:0}.course-showcase{background:#eff1ff;margin-left:-42px;margin-right:-42px;padding:65px 42px}.landing-courses article{display:flex;flex-direction:column}.course-top{display:flex;justify-content:space-between;align-items:center}.course-top span{font-size:10px;background:#eef0ff;color:var(--blue);padding:7px 9px;border-radius:20px;font-weight:700}.course-top strong{font-size:22px}.landing-courses small{color:#9293a2;margin:20px 0}.landing-courses button{margin-top:auto}.landing-cta{margin:75px 0 30px;text-align:center;background:#161d4b;color:#fff;border-radius:24px;padding:62px 24px}.landing-cta>span{font-size:10px;letter-spacing:2px;color:#aeb7ff}.landing-cta h2{font-size:34px;line-height:1.3;margin:15px 0}.landing-cta p{color:#c9cdec;margin-bottom:25px}.landing-cta .primary{background:#fff;color:#2838ba}
 .intro-panel{display:grid;grid-template-columns:.85fr 1.15fr;gap:42px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:22px;padding:42px}.intro-panel h2{font-size:30px;line-height:1.35;margin:10px 0 15px}.intro-panel>div>p{color:var(--muted);line-height:1.9;margin:0}.intro-steps{display:grid;gap:13px;counter-reset:intro-step}.intro-steps article{counter-increment:intro-step;background:#f7f8ff;border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:34px 1fr;gap:13px}.intro-steps article:before{content:counter(intro-step);width:30px;height:30px;border-radius:50%;background:#2939bb;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800}.intro-steps h3{font-size:14px;margin:1px 0 6px}.intro-steps p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
 .offer-courses{grid-template-columns:repeat(2,1fr)}
+/* 给主导航更多呼吸感，让找老师和口语练习成为明确入口。 */
+.sidebar{background:#fcfdfd;padding-left:18px;padding-right:18px}
+.sidebar nav{display:grid;gap:5px}
+.sidebar .nav-button{position:relative;margin:0;padding:14px 16px;border-radius:15px;color:#69788a;font-size:13px;transition:background .25s,color .25s,transform .25s,box-shadow .25s}
+.sidebar .nav-button:hover{filter:none;background:#edf4f4;color:#214a58;transform:translateX(3px)}
+.sidebar .nav-button.active{background:#e5f1f0;color:#214e58;box-shadow:inset 3px 0 #6ba69e;font-weight:700}
+.sidebar .nav-button[data-nav="teachers"],.sidebar .nav-button[data-nav="speaking"]{color:#244d58;font-weight:700}
+.sidebar .nav-button[data-nav="teachers"] .icon,.sidebar .nav-button[data-nav="speaking"] .icon{color:#287e79}
+.sidebar .nav-button[data-nav="learning"],.sidebar .nav-button[data-nav="community"]{color:#84909d;font-weight:500}
+.sidebar .nav-button[data-nav="learning"].active,.sidebar .nav-button[data-nav="community"].active{color:#214e58;font-weight:700}
+.sidebar .nav-button .count{border-radius:999px;background:#dcece9;color:#26665e}
+.brand-hero{background:linear-gradient(125deg,#1c304b 0%,#2b4a65 55%,#527080 100%)}
+.brand-hero:before{border-color:rgba(229,244,240,.17)}
+.brand-hero h1 em{color:#f8d48c}
+.brand-hero .eyebrow,.brand-hero-copy>p{color:#e3eef1}
+.brand-hero .primary{color:#244c60}
+.brand-hero .secondary{border-color:rgba(231,243,243,.45)}
+.brand-hero .hero-note{background:rgba(14,38,58,.38)}
+.brand-hero-visual img{box-shadow:0 24px 55px rgba(11,29,44,.26)}
+.talk-bubble{animation:conversation-float 5.5s ease-in-out infinite}
+.talk-bubble:after{content:'';position:absolute;right:18px;bottom:-7px;border-width:8px 0 0 10px;border-style:solid;border-color:transparent transparent transparent #fff}
+.speech-spark{position:absolute;right:25px;bottom:20px;z-index:2;background:#fff;color:#2a706f;border-radius:22px;padding:9px 13px;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;box-shadow:0 12px 32px rgba(11,29,44,.2)}
+.speech-spark .icon{width:17px;height:17px}
+.speech-spark i{width:5px;height:5px;border-radius:50%;background:#6bad9e;animation:spark-pulse 2s ease-in-out infinite}
+.speech-spark i:nth-child(3){animation-delay:.25s}.speech-spark i:nth-child(4){animation-delay:.5s}
+.lesson-journey{margin:30px 0 60px;padding:30px;background:#fff;border:1px solid #e3ebec;border-radius:22px;box-shadow:0 16px 36px rgba(27,58,74,.05)}
+.lesson-journey-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}
+.lesson-journey h2{margin:6px 0 0;font-size:25px;letter-spacing:-.7px}
+.lesson-journey-head p{color:#6e7e89;max-width:330px;line-height:1.7;margin:0;font-size:12px}
+.lesson-journey-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lesson-journey-grid article{border:1px solid #e7efef;border-radius:16px;padding:18px;background:#f9fcfb}
+.lesson-journey-grid .step-icon{display:inline-grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#e6f3ef;color:#31776e;margin-bottom:10px}
+.lesson-journey-grid h3{margin:0 0 6px;font-size:14px}.lesson-journey-grid p{margin:0;color:#73828b;font-size:11px;line-height:1.7}
+.verified-preview{margin-top:20px;border-top:1px solid #e8eeee;padding-top:18px}
+.verified-preview h3{font-size:14px;margin:0 0 12px}.verified-preview-list{display:flex;gap:12px;flex-wrap:wrap}
+.verified-preview-list article{display:flex;align-items:center;gap:10px;background:#f5f9f8;border-radius:13px;padding:10px 13px;min-width:220px}
+.verified-preview-list img{width:39px;height:39px;border-radius:50%;object-fit:cover}.verified-preview-list strong,.verified-preview-list small{display:block}.verified-preview-list small{color:#75838b;font-size:10px;margin-top:3px}
+@keyframes conversation-float{50%{transform:translateY(-7px)}}
+@keyframes spark-pulse{50%{opacity:.35;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.talk-bubble,.speech-spark i{animation:none}.sidebar .nav-button{transition:none}}
 @media(max-width:1100px){.brand-hero{padding:44px;grid-template-columns:1fr}.brand-hero-visual{display:none}.trust-strip{grid-template-columns:1fr 1fr}.trust-strip div:nth-child(2){border-right:0}.value-grid,.landing-courses{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.intro-panel{grid-template-columns:1fr;gap:26px}}
-@media(max-width:680px){.brand-hero{padding:32px 23px;min-height:auto;border-radius:20px}.brand-hero h1{font-size:38px;letter-spacing:-1.5px}.brand-hero-copy>p{font-size:14px}.hero-actions{display:grid}.daily-quote{grid-template-columns:auto 1fr;padding:22px 18px;gap:14px}.daily-quote-date{grid-column:2;white-space:normal}.daily-quote strong{font-size:16px}.trust-strip{grid-template-columns:1fr;margin-bottom:50px}.trust-strip div{border-right:0;border-bottom:1px solid var(--line)}.value-grid,.landing-courses{grid-template-columns:1fr}.landing-section{margin:52px 0}.landing-heading h2,.landing-cta h2{font-size:27px}.intro-panel{padding:27px 20px}.intro-panel h2{font-size:25px}.course-showcase{margin-left:-20px;margin-right:-20px;padding:50px 20px}.landing-cta{padding:45px 20px}}
+@media(max-width:680px){.brand-hero{padding:32px 23px;min-height:auto;border-radius:20px}.brand-hero h1{font-size:38px;letter-spacing:-1.5px}.brand-hero-copy>p{font-size:14px}.hero-actions{display:grid}.daily-quote{grid-template-columns:auto 1fr;padding:22px 18px;gap:14px}.daily-quote-date{grid-column:2;white-space:normal}.daily-quote strong{font-size:16px}.trust-strip{grid-template-columns:1fr;margin-bottom:50px}.trust-strip div{border-right:0;border-bottom:1px solid var(--line)}.value-grid,.landing-courses{grid-template-columns:1fr}.landing-section{margin:52px 0}.landing-heading h2,.landing-cta h2{font-size:27px}.intro-panel{padding:27px 20px}.intro-panel h2{font-size:25px}.course-showcase{margin-left:-20px;margin-right:-20px;padding:50px 20px}.landing-cta{padding:45px 20px}.lesson-journey{padding:21px}.lesson-journey-head{display:block}.lesson-journey-head p{margin-top:12px}.lesson-journey-grid{grid-template-columns:1fr}}
 
 @media(min-width:1550px){
   .hero h2{font-size:39px}
@@ -611,6 +651,7 @@ const icons = {
   wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 8V6a2 2 0 0 1 2-2h12m0 8h4v5h-4a2.5 2.5 0 0 1 0-5Z"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4m0 3h.01"/>',
   chat:'<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4.5 2v-5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11.5h8m-8 3h5"/>',
+  mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/>',
   arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
   chevron:'<path d="m9 5 7 7-7 7"/>',
   globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
@@ -1216,11 +1257,22 @@ function home(){
         <div class="hero-proof"><span>1 对 1</span><strong>在线口语练习</strong><small>按你的节奏大胆开口</small></div>
         <img src="speaking-tutor-cartoon.png" alt="卡通风格的英语口语陪练插画">
         <div class="talk-bubble">Hi! What made you smile today?</div>
+        <div class="speech-spark" aria-hidden="true">${icon('mic')} 开口聊聊 <i></i><i></i><i></i></div>
         <div class="uni-badge">UK UNIVERSITIES<br><strong>QS TOP 150</strong></div>
       </div>
     </section>
 
     ${dailyQuoteMarkup()}
+
+    <section class="lesson-journey" aria-labelledby="lesson-journey-title">
+      <div class="lesson-journey-head"><div><span class="kicker">HOW A CONVERSATION WORKS</span><h2 id="lesson-journey-title">一节口语课，是怎样聊起来的？</h2></div><p>从选话题到课后反馈，每一步都看得见。老师资料、档期和付款仍按页面说明人工核实。</p></div>
+      <div class="lesson-journey-grid">
+        <article><span class="step-icon">${icon('search')}</span><h3>选适合的陪练</h3><p>查看老师简介、口语方向和课程价格，再提交预约申请。</p></article>
+        <article><span class="step-icon">${icon('mic')}</span><h3>一对一开口练习</h3><p>围绕日常话题或雅思口语交流，把注意力放在表达上。</p></article>
+        <article><span class="step-icon">${icon('chat')}</span><h3>课后留下反馈</h3><p>课程完成后，学生可给老师打 1 至 5 星并写下真实感受。</p></article>
+      </div>
+      ${teachers.some(t=>t.verified) ? `<div class="verified-preview"><h3>已审核老师预览</h3><div class="verified-preview-list">${teachers.filter(t=>t.verified).slice(0,2).map(t=>`<article><img src="${esc(t.photo)}" alt=""><div><strong>${esc(t.name)}</strong><small>${esc(t.uni)}</small></div></article>`).join('')}</div></div>` : ''}
+    </section>
 
     <section class="trust-strip" aria-label="鲨鱼英语特点">
       <div><strong>英国大学在读</strong><span>连接真实校园与生活话题</span></div>

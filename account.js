@@ -135,10 +135,17 @@
       reviewsNode.append(el('p', '暂无评价。', 'note'));
       return;
     }
-    const {data:bookings, error:bookingError} = await client.from('course_bookings')
+    const [{data:bookings, error:bookingError}, {data:reviews, error:reviewError}] = await Promise.all([
+      client.from('course_bookings')
       .select('id,course_name,starts_at,price_gbp,status,student_id,teacher_id,teacher_name')
       .eq('student_id', user.id)
-      .order('starts_at', {ascending:false});
+      .order('starts_at', {ascending:false}),
+      client.from('course_reviews')
+      .select('booking_id,rating,comment,created_at')
+      .eq('student_id', user.id)
+      .order('created_at', {ascending:false})
+    ]);
+    const reviewedBookings = new Map((reviews || []).map(review => [review.booking_id, review]));
     if (bookingError) {
       bookingsNode.append(el('p', '无法读取预约：' + bookingError.message, 'error'));
     } else if (!bookings.length) {
@@ -155,8 +162,15 @@
           card.append(join);
         }
         if (booking.status === 'completed') {
-          const form = el('form');
-          form.innerHTML = '<label>评分<select name="rating" required><option value="5">5 星</option><option value="4">4 星</option><option value="3">3 星</option><option value="2">2 星</option><option value="1">1 星</option></select></label><label>评价<textarea name="comment" required minlength="1" maxlength="1000"></textarea></label><div class="actions"><button>提交评价</button></div>';
+          const existing = reviewedBookings.get(booking.id);
+          if (existing) {
+            card.append(el('p', `已评价 · ${existing.rating} / 5 星`, 'review-complete'));
+            bookingsNode.append(card);
+            continue;
+          }
+          const form = el('form', null, 'review-form');
+          const stars = [5,4,3,2,1].map(score => `<input type="radio" id="rating-${booking.id}-${score}" name="rating" value="${score}" required><label for="rating-${booking.id}-${score}" title="${score} 星" aria-label="${score} 星">★</label>`).join('');
+          form.innerHTML = `<fieldset class="review-fieldset"><legend>这节课感觉如何？请选择 1 至 5 星</legend><div class="star-rating">${stars}</div></fieldset><label>写给老师的评价<textarea name="comment" required minlength="1" maxlength="1000" placeholder="聊得怎么样？哪些地方帮助了你？"></textarea></label><div class="actions"><button>提交评价</button></div>`;
           form.addEventListener('submit', async (event) => {
             event.preventDefault();
             busy(form, true);
@@ -174,10 +188,6 @@
         bookingsNode.append(card);
       }
     }
-    const {data:reviews, error:reviewError} = await client.from('course_reviews')
-      .select('booking_id,rating,comment,created_at')
-      .eq('student_id', user.id)
-      .order('created_at', {ascending:false});
     if (reviewError) reviewsNode.append(el('p', '无法读取评价：' + reviewError.message, 'error'));
     else if (!reviews.length) reviewsNode.append(el('p', '暂无评价。', 'note'));
     else for (const review of reviews) {
