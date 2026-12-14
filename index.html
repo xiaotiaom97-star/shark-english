@@ -1254,7 +1254,7 @@ function home(){
     <section class="landing-section course-showcase">
       <div class="section-heading landing-heading"><div><span class="kicker">CHOOSE YOUR PRACTICE</span><h2>选一场适合你的对话</h2></div><button class="text-link" data-nav="pricing">完整价格 ${icon('arrow')}</button></div>
       <div class="landing-courses">
-        ${Object.entries(lessons).map(([id,l])=>`<article><div class="course-top"><span>${id==='talk'?'轻松开口':id==='general'?'稳步提升':'目标训练'}</span><strong>£${l.price}</strong></div><h3>${l.name}</h3><p>${l.label}</p><small>${l.duration} 分钟 · 一对一在线</small><button class="secondary" data-nav="teachers">浏览老师</button></article>`).join('')}
+        ${Object.entries(lessons).map(([id,l])=>`<article><div class="course-top"><span>${id==='talk'?'轻松开口':id==='general'?'稳步提升':'目标训练'}</span><strong>参考 £${l.price}</strong></div><h3>${l.name}</h3><p>${l.label}</p><small>${l.duration} 分钟 · 以老师预约页实际报价为准</small><button class="secondary" data-nav="teachers">浏览老师</button></article>`).join('')}
       </div>
     </section>
 
@@ -1605,7 +1605,7 @@ function pricing(){
           </p>
 
           <div class="big-price">
-            £${l.price}<small> / ${l.duration} 分钟</small>
+            参考 £${l.price}<small> / ${l.duration} 分钟</small>
           </div>
 
           <ul>
