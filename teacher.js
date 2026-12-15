@@ -30,6 +30,7 @@
     $('label').textContent = tr('Teaching dashboard','老师工作台');
     $('home').textContent = tr('Browse','浏览课程');
     $('chat').textContent = tr('Messages','好友聊天');
+    $('guide').textContent = tr('Tutor guide','上课指南');
     $('lang').textContent = tr('中文','English');
     $('logout').textContent = tr('Sign out','退出登录');
     $('refresh').textContent = tr('Refresh','刷新');
