@@ -45,7 +45,7 @@
     return box;
   }
   function join(b, now) {
-    if (!assigned(b) || now < start(b)-900000 || now > end(b)+900000) return null;
+    if (!assigned(b) || now > end(b)+900000) return null;
     const link = node('a',tr('Enter classroom →','进入课堂 →'),'go');
     link.href = 'meeting.html?booking='+encodeURIComponent(b.id);
     return link;
@@ -65,7 +65,7 @@
       const info = details(next);
       hero.append(...info.childNodes);
       const entry = join(next,now);
-      $('next').replaceChildren(hero,entry || node('span',tr('Opens 15 min before class','开课前 15 分钟开放'),'hint'));
+      $('next').replaceChildren(hero,entry || node('span',tr('Classroom unavailable','课堂暂不可用'),'hint'));
     } else {
       hero.append(node('h2',tr('No upcoming lessons','暂时没有待上课程')),
         node('p',tr('Lessons appear here once payment is verified and an admin assigns you.','管理员核实收款并给你分配课程后，课表会自动更新。')));

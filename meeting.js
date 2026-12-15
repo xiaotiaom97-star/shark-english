@@ -29,8 +29,7 @@
       $('saved').textContent=current ? '已绑定 · Linked  '+current : '尚未绑定 · No meeting linked';
     }
     if (data.ended) $('state').textContent='本节课的入会时间已结束。The joining window has closed.';
-    else if (!data.open) $('state').textContent='课堂将在开课前 15 分钟开放。Join from 15 minutes before the lesson.';
-    else if (!current) $('state').textContent='等待老师或管理员添加会议链接。Waiting for the tutor or admin to add the invitation.';
+    else if (!current) $('state').textContent='等待老师或管理员添加会议链接，保存后即可入会。Waiting for the tutor or admin to add the invitation.';
     else {
       $('state').textContent='课程已确认，请准时入会。Your lesson is confirmed.';
       $('enter').href=current;
@@ -92,7 +91,7 @@
       const {data:profile}=await client.from('profiles').select('role').eq('id',user.id).single();
       if (profile?.role!=='admin') return location.replace('account.html');
       display({course:'雅思口语',start:new Date(Date.now()+86400000).toISOString(),link:null,manage:false,open:true,ended:false});
-      $('state').textContent='课堂页面预览：真实预约核款并分配老师后，老师或管理员绑定腾讯会议链接，学生在开课前 15 分钟看到入会按钮。';
+      $('state').textContent='课堂页面预览：预约确认并绑定腾讯会议链接后，学生即可看到入会按钮。';
       $('reload').hidden=true;
     })().catch(()=>{$('state').textContent='无法加载课堂预览，请刷新重试。'});
     return;

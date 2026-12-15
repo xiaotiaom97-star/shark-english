@@ -190,7 +190,7 @@
           if (!select.value) throw new Error('请先选择已审核的老师。');
           if (!confirm('确认老师档期并开放这节课的课堂入口？')) return;
           await rpc('admin_assign_teacher',{p_booking_id:b.id,p_teacher_id:select.value});
-          await load(); message('已分配老师，课堂将在开课前 15 分钟开放。','ok');
+          await load(); message('已分配老师；绑定腾讯会议链接后，学生即可入会。','ok');
         }));
       }
       if (b.status==='confirmed') actions.append(button('确认已上完课',async()=>{

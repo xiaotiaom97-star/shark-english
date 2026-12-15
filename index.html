@@ -1597,7 +1597,7 @@ function courses(){
                 <button class="secondary" data-cancel="${b.id}" ${b.status==='pending-payment'?'':'disabled'}>
                   取消预约
                 </button>
-                <button class="primary" data-classroom="${b.id}" ${b.status==='confirmed'?'':'disabled'} title="付款与老师档期确认后，开课前 15 分钟可入室">
+                <button class="primary" data-classroom="${b.id}" ${b.status==='confirmed'?'':'disabled'} title="课程确认且会议链接已绑定后即可入会">
                   ${icon('video')}${b.status==='confirmed'?'进入课堂':'课堂待开放'}
                 </button>
               ` : `
@@ -1729,7 +1729,7 @@ function help(){
     ],
     [
       '可以直接进入视频课堂吗？',
-      '付款到账、老师和档期经人工确认后，已确认课程会显示课堂入口；仅在开课前 15 分钟至课程结束后 15 分钟可进入。'
+      '课程确认并绑定腾讯会议链接后，已确认课程可直接进入；课堂入口在课程结束后 15 分钟关闭。'
     ],
     [
       '老师能获得多少收入？',
