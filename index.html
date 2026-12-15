@@ -453,10 +453,6 @@ svg.icon{
 .lesson-journey-grid article{border:1px solid #e7efef;border-radius:16px;padding:18px;background:#f9fcfb}
 .lesson-journey-grid .step-icon{display:inline-grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#e6f3ef;color:#31776e;margin-bottom:10px}
 .lesson-journey-grid h3{margin:0 0 6px;font-size:14px}.lesson-journey-grid p{margin:0;color:#73828b;font-size:11px;line-height:1.7}
-.verified-preview{margin-top:20px;border-top:1px solid #e8eeee;padding-top:18px}
-.verified-preview h3{font-size:14px;margin:0 0 12px}.verified-preview-list{display:flex;gap:12px;flex-wrap:wrap}
-.verified-preview-list article{display:flex;align-items:center;gap:10px;background:#f5f9f8;border-radius:13px;padding:10px 13px;min-width:220px}
-.verified-preview-list img{width:39px;height:39px;border-radius:50%;object-fit:cover}.verified-preview-list strong,.verified-preview-list small{display:block}.verified-preview-list small{color:#75838b;font-size:10px;margin-top:3px}
 @keyframes conversation-float{50%{transform:translateY(-7px)}}
 @keyframes spark-pulse{50%{opacity:.35;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.talk-bubble,.speech-spark i{animation:none}.sidebar .nav-button{transition:none}}
@@ -1271,7 +1267,6 @@ function home(){
         <article><span class="step-icon">${icon('mic')}</span><h3>一对一开口练习</h3><p>围绕日常话题或雅思口语交流，把注意力放在表达上。</p></article>
         <article><span class="step-icon">${icon('chat')}</span><h3>课后留下反馈</h3><p>课程完成后，学生可给老师打 1 至 5 星并写下真实感受。</p></article>
       </div>
-      ${teachers.some(t=>t.verified) ? `<div class="verified-preview"><h3>已审核老师预览</h3><div class="verified-preview-list">${teachers.filter(t=>t.verified).slice(0,2).map(t=>`<article><img src="${esc(t.photo)}" alt=""><div><strong>${esc(t.name)}</strong><small>${esc(t.uni)}</small></div></article>`).join('')}</div></div>` : ''}
     </section>
 
     <section class="trust-strip" aria-label="鲨鱼英语特点">
