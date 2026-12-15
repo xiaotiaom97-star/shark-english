@@ -174,6 +174,13 @@
         const count=await rpc('admin_mark_paid',{p_booking_id:b.id,p_payment_note:note.trim()});
         await load(); message('已核实 '+count+' 节课的付款；请逐节分配老师。','ok');
       }));
+      if (ownerTeacher && b.status==='pending_payment' && !b.group_id && b.teacher_name==='鲨鱼英语 · 创办人') {
+        actions.append(button('确认为免费测试课',async()=>{
+          if (!confirm('确认这是你与该学生的免费测试课？该预约将标记为 £0、未收款，并开放课堂。')) return;
+          await rpc('admin_confirm_owner_test',{p_booking_id:b.id});
+          await load(); message('免费测试课已确认；请在“设置腾讯会议”中绑定本节课的会议链接。','ok');
+        }));
+      }
       if (b.status==='paid') {
         const select=node('select');
         select.setAttribute('aria-label','选择已审核老师');
