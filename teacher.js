@@ -192,6 +192,7 @@
       $('notice').textContent='';
       await showTutorProfile();
       render();
+      await loadAvailability();
     } catch {
       profile=null;
       $('content').hidden=true;
@@ -215,6 +216,35 @@
     render();
   };
   $('refresh').onclick=refresh;
+  function ukToUtc(day,time) {
+    const guess=Date.parse(day+'T'+time+':00Z');
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(guess)).map(p=>[p.type,p.value]));
+    const local=Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute,+parts.second);
+    const out=new Date(guess-(local-guess));
+    const check=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(out);
+    const q=Object.fromEntries(check.map(p=>[p.type,p.value]));
+    if (`${q.year}-${q.month}-${q.day}`!==day || `${q.hour}:${q.minute}`!==time) throw new Error('Invalid UK time due to clock change.');
+    return out.toISOString();
+  }
+  async function loadAvailability(){
+    const {data,error}=await db.rpc('teacher_availability_mine'); if(error) throw error;
+    const list=$('availability-list'); list.replaceChildren();
+    if(!data.length) list.append(node('p','No availability published yet · 暂无空闲时间','muted'));
+    for(const a of data){
+      const row=node('div','','student-row');
+      row.append(node('span',date(a.starts_at,uk,true)+' – '+date(a.ends_at,uk,true)+' UK'));
+      const remove=node('button','Remove · 删除'); remove.type='button';
+      remove.onclick=async()=>{if(!confirm('Remove this availability? 删除这个空闲时段？'))return; const r=await db.rpc('teacher_availability_remove',{p_id:a.id}); $('availability-message').textContent=r.error?.message||'Removed · 已删除'; await loadAvailability();};
+      row.append(remove); list.append(row);
+    }
+  }
+  $('availability-form').onsubmit=async e=>{
+    e.preventDefault(); const button=e.target.querySelector('button'); button.disabled=true;
+    try { const f=new FormData(e.target); const start=ukToUtc(f.get('day'),f.get('start')); const end=ukToUtc(f.get('day'),f.get('end'));
+      const {error}=await db.rpc('teacher_availability_save',{p_start:start,p_end:end}); if(error) throw error;
+      $('availability-message').textContent='Availability published · 空闲时间已发布'; await loadAvailability();
+    } catch(error){$('availability-message').textContent=error.message;} finally{button.disabled=false;}
+  };
   const saveProfile=async patch=>{
     const {data:{user}}=await db.auth.getUser();
     const {data,error}=await db.from('teacher_profiles').upsert({teacher_id:user.id,...patch},{onConflict:'teacher_id'}).select().single();

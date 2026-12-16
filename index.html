@@ -1954,10 +1954,34 @@ function openBooking(id,type='talk',existingId=null){
     time:null,
     existingId,
     bundleCount,
-    starts:[]
+    starts:[], availableSlots:[], slotsReady:false
   };
 
-  drawBooking();
+  refreshTeacherSlots();
+}
+
+async function refreshTeacherSlots(){
+  const d=bookingDraft; if(!d) return;
+  const t=teachers.find(x=>x.id===d.teacherId);
+  d.slotsReady=false; d.availableSlots=[]; drawBooking();
+  if(!t.backendId){
+    const seed=[...t.id+d.day].reduce((n,c)=>((n*31+c.charCodeAt(0))>>>0),0);
+    d.availableSlots=[0,1,2].map((_,i)=>{const h=9+((seed+i*5)%10);return {time:String(h).padStart(2,'0')+':00',start:timeUTC(d.day,String(h).padStart(2,'0')+':00')};});
+    d.slotsReady=true;drawBooking();return;
+  }
+  const key=d.day+'|'+d.type;
+  try{
+    const cfg=window.SHARK_ACCOUNT_CONFIG;
+    const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+    const from=timeUTC(d.day,'00:00');
+    const next=new Date(d.day+'T12:00:00Z');next.setUTCDate(next.getUTCDate()+1);
+    const to=timeUTC(next.toISOString().slice(0,10),'00:00');
+    const {data,error}=await client.rpc('public_teacher_slots',{p_teacher:t.backendId,p_from:from,p_to:to,p_minutes:lessons[d.type].duration});
+    if(error) throw error;
+    if(bookingDraft!==d || key!==d.day+'|'+d.type) return;
+    d.availableSlots=(data||[]).map(x=>({start:x.starts_at,time:new Intl.DateTimeFormat('en-GB',{timeZone:state.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(x.starts_at))}));
+  } catch(e){if(bookingDraft!==d)return; d.slotError=true;}
+  d.slotsReady=true; drawBooking();
 }
 
 /*
@@ -2013,7 +2037,7 @@ function conflict(start,draft){
 }
 
 function slotAvailable(start,draft){
-  return new Date(start)>new Date() && !conflict(start,draft);
+  return !!teachers.find(t=>t.id===draft.teacherId)?.backendId && new Date(start)>new Date() && !conflict(start,draft);
 }
 
 function drawBooking(){
@@ -2021,7 +2045,7 @@ function drawBooking(){
   const t = teachers.find(t=>t.id===d.teacherId);
   const l = lessons[d.type];
   const currentPrice = t.rates?.[d.type] ?? l.price;
-  const slots = slotsForDay(d.day);
+  const slots = d.availableSlots || [];
   const bundle = d.bundleCount>1;
   const finalStep = d.starts.length===d.bundleCount-1;
   const original = currentPrice*d.bundleCount;
@@ -2074,12 +2098,13 @@ function drawBooking(){
 
     <div class="timezone-note">
       以下时间为${zoneLabel()} ·
-      页面展示英国当地 09:00–16:00 开始的待确认时段
+      ${t.backendId?'仅显示老师发布的空闲时间':'示意老师，暂不接受预约'}
     </div>
 
     <div class="field-label">03 · 选择时间</div>
 
     <div class="slots">
+      ${!d.slotsReady?'正在加载老师的空闲时间…':d.slotError?'无法加载时间，请稍后重试。':!slots.length?'该日期暂无可预约时间，请选择其他日期。':''}
       ${slots.map(({time,start})=>`
         <button class="slot ${d.time===time?'active':''}"
           data-time="${time}" ${slotAvailable(start,d)?'':'disabled'}>
@@ -2129,7 +2154,7 @@ function drawBooking(){
     b.onclick = ()=>{
       d.type = b.dataset.lesson;
       d.time = null;
-      drawBooking();
+      d.slotError=false; refreshTeacherSlots();
     };
   });
 
@@ -2150,7 +2175,7 @@ function drawBooking(){
 
     d.day = e.target.value;
     d.time = null;
-    drawBooking();
+    d.slotError=false; refreshTeacherSlots();
   };
 
   document.querySelectorAll('[data-time]').forEach(b=>{
@@ -2176,7 +2201,8 @@ async function confirmBooking(){
     return toast('请先确认已满 18 岁并了解预约说明');
   }
 
-  const start = timeUTC(d.day,d.time);
+  const start = d.availableSlots.find(s=>s.time===d.time)?.start;
+  if(!start) return toast('请重新选择可预约时间');
 
   if(!slotAvailable(start,d)){
     toast('这个时间已不可预约，请选择其他时段');
